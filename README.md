@@ -1,5 +1,12 @@
 # terraform-provider-apidly
 
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+[![CI](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/ci.yml/badge.svg)](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/ci.yml)
+![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)
+[![Docs](https://img.shields.io/badge/docs-apidly.com-informational)](https://apidly.com/docs)
+
+Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers, serverless inference and model APIs, billed per second with no subscription.
+
 Terraform (and OpenTofu) provider for Apidly Cloud: servers, SSH keys, volumes, serverless endpoints, your own
 templates, webhooks, secrets, variable sets, scheduled actions, alerts and the budget, plus plan and template data sources, and a dry-run price quote for a server request (`apidly_server_quote`). Documentation: https://apidly.com/docs.
 
@@ -82,6 +89,14 @@ In the configuration, use `source = "apidly-ltd/apidly"` (the address in `main.g
 
 To check the HCL examples of the docs page, copy each `hcl` block into its own `.tf` file in one scratch folder (replace
 nothing) and run `terraform validate` there with the override above.
+
+## Examples
+
+The [`examples/`](./examples) folder has per-resource and data-source examples, plus a complete setup in `examples/complete`. Full documentation: https://apidly.com/docs.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) and https://apidly.com/changelog.
 
 ## Links
 
