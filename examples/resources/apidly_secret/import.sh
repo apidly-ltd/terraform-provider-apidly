@@ -1,0 +1,1 @@
+terraform import apidly_secret.hf_token HF_TOKEN

@@ -1,0 +1,10 @@
+# Test fixtures only: the values in these files are synthetic examples, not credentials.
+[extend]
+useDefault = true
+[allowlist]
+description = "synthetic test fixtures and OpenAPI examples"
+paths = [
+  '''tests/''',
+  '''testdata/''',
+  '''_test\.go$''',
+]

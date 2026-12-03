@@ -1,0 +1,96 @@
+# terraform-provider-apidly
+
+Terraform (and OpenTofu) provider for Apidly Cloud: servers, SSH keys, volumes, serverless endpoints, your own
+templates, webhooks, secrets, variable sets, scheduled actions, alerts and the budget, plus plan and template data sources, and a dry-run price quote for a server request (`apidly_server_quote`). Documentation: https://apidly.com/docs.
+
+## Install
+
+```hcl
+terraform {
+  required_providers {
+    apidly = {
+      source = "apidly-ltd/apidly"
+    }
+  }
+}
+
+provider "apidly" {
+  # api_key from the APIDLY_API_KEY environment variable
+}
+```
+
+(Once the first release is on the Terraform Registry. Until then build it as below.)
+
+## Build
+
+Needs Go 1.25.8 or newer (see `go.mod`).
+
+```sh
+go build -o bin/terraform-provider-apidly .
+```
+
+## Test
+
+Every test runs against `internal/fakeapi`, an in-process stub of the public API on `127.0.0.1`. Nothing reaches a
+real host (`TestMain` refuses a non-loopback `APIDLY_API_URL`) and nothing costs money.
+
+```sh
+go vet ./...
+go test ./...                                                     # offline, about 2 s: client, stub and resource tests
+TF_ACC=1 go test ./...                                            # plus acceptance tests through terraform on PATH (about 25 s)
+TF_ACC=1 TF_ACC_TERRAFORM_PATH=$(command -v tofu) go test ./...   # the same under OpenTofu
+```
+
+- **Acceptance tests** (`internal/provider/terraform_test.go`, `acceptance_test.go`, `binary_test.go`) run only with the
+  standard `TF_ACC=1` switch and never download a binary: they use `TF_ACC_TERRAFORM_PATH`, else `terraform` or `tofu`
+  from `PATH`, and are skipped when neither is installed. They cover create, read, update, replace, import and delete of
+  every resource and data source, an empty plan after every apply, drift made in the stub, the staff-approval wait and
+  its timeout, 402 / 409 / 429 answers, `timeouts`, a server with a volume destroyed together, `deletion_protection`, and
+  sensitive values.
+- **`binary_test.go`** builds the provider and drives the real CLI as separate processes with a `dev_overrides` file, as
+  a user would: Ctrl-C (SIGINT) in the middle of an apply, and a check that the CLI output and a `TF_LOG=TRACE` log never
+  contain the API key, an `env` value or the app password inside `connection_info`.
+- **Contract check.** Every answer the stub sends is checked against the OpenAPI snapshot
+  (`testdata/openapi.snapshot.json`): the operation exists, the status code is documented for it, and the
+  JSON body matches the response schema. `TestReplaceRulesMatchTheAPI` checks that every attribute that changes in place
+  is a field of the API's PATCH body and that every replacing attribute is not.
+
+## Use a local build (dev override)
+
+Point Terraform at the folder holding the binary with a CLI config file, kept outside the repository:
+
+```hcl
+# dev.tfrc
+provider_installation {
+  dev_overrides {
+    "registry.terraform.io/apidly-ltd/apidly" = "/absolute/path/to/terraform-provider-apidly/bin"
+  }
+  direct {}
+}
+```
+
+```sh
+export TF_CLI_CONFIG_FILE=/absolute/path/to/dev.tfrc
+terraform validate        # no terraform init needed with an override; makes no API call
+```
+
+In the configuration, use `source = "apidly-ltd/apidly"` (the address in `main.go`) and put that address in
+`dev_overrides`. Terraform prints a "development overrides are in effect" warning; that is expected.
+
+`terraform validate` only checks the configuration against the provider's schema. `plan` and `apply` call the API set by
+`APIDLY_API_URL` (default `https://apidly.com`) with `APIDLY_API_KEY`, and `apply` creates real, billed resources.
+
+To check the HCL examples of the docs page, copy each `hcl` block into its own `.tf` file in one scratch folder (replace
+nothing) and run `terraform validate` there with the override above.
+
+## Links
+
+- Website: https://apidly.com
+- Documentation: https://apidly.com/docs
+- Source: https://github.com/apidly-ltd/terraform-provider-apidly
+- Issues: https://github.com/apidly-ltd/terraform-provider-apidly/issues
+
+## Contributing and license
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md), [SECURITY.md](./SECURITY.md) and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
+Licensed under the [Apache License 2.0](./LICENSE). Copyright 2026 APIDLY LTD.

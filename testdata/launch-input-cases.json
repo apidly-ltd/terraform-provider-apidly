@@ -1,0 +1,421 @@
+{
+  "about": "Wrong launch inputs and the one sentence every client says about each. Read by apps/web, packages/cli, packages/mcp and packages/terraform-provider tests. Expansions: {\"$repeat\":[text,n]}, {\"$concat\":[parts]}, an object key \"$repeat:C:N\" (C repeated N times) and an object entry {\"$numbered\":[prefix,n]} (n variables prefix0..). `skip` lists runtimes that cannot send the value.",
+  "acceptedImages": [
+    "Registry:5000/app",
+    "GHCR.io/org/app",
+    "My-Registry:5000/team/app",
+    "a/b/c"
+  ],
+  "cases": [
+    {
+      "name": "image with a space",
+      "scope": ["template"],
+      "input": {
+        "image": "my image"
+      },
+      "expected": "Image name: Spaces are not allowed."
+    },
+    {
+      "name": "image with an uppercase repository",
+      "scope": ["template"],
+      "input": {
+        "image": "Ubuntu"
+      },
+      "expected": "Image name: Use lowercase letters only."
+    },
+    {
+      "name": "image with a leading dash",
+      "scope": ["template"],
+      "input": {
+        "image": "-ubuntu"
+      },
+      "expected": "Image name: A name cannot start with a dash."
+    },
+    {
+      "name": "image with shell metacharacters and a space",
+      "scope": ["template"],
+      "input": {
+        "image": "a;rm -rf"
+      },
+      "expected": "Image name: Spaces are not allowed."
+    },
+    {
+      "name": "image with a semicolon",
+      "scope": ["template"],
+      "input": {
+        "image": "a;rm"
+      },
+      "expected": "Image name: Use a registry path made of lowercase letters, digits and . _ - / only, for example nvcr.io/nvidia/pytorch or ubuntu."
+    },
+    {
+      "name": "image with command substitution",
+      "scope": ["template"],
+      "input": {
+        "image": "$(id)"
+      },
+      "expected": "Image name: Use a registry path made of lowercase letters, digits and . _ - / only, for example nvcr.io/nvidia/pytorch or ubuntu."
+    },
+    {
+      "name": "image over 255 characters",
+      "scope": ["template"],
+      "input": {
+        "image": {
+          "$repeat": ["a", 256]
+        }
+      },
+      "expected": "Image name: Use at most 255 characters."
+    },
+    {
+      "name": "image empty",
+      "scope": ["template"],
+      "input": {
+        "image": ""
+      },
+      "expected": "Image name: Enter an image name, for example nvcr.io/nvidia/pytorch or ubuntu."
+    },
+    {
+      "name": "image with the tag inside",
+      "scope": ["template"],
+      "input": {
+        "image": "ubuntu:22.04"
+      },
+      "expected": "Image name: Leave the tag out of the name and put it in the Image tag field."
+    },
+    {
+      "name": "tag with a space",
+      "scope": ["template"],
+      "input": {
+        "tag": "a b"
+      },
+      "expected": "Image tag: Spaces are not allowed."
+    },
+    {
+      "name": "tag with a colon",
+      "scope": ["template"],
+      "input": {
+        "tag": "a:b"
+      },
+      "expected": "Image tag: Do not include a colon: enter only the tag, for example 24.01-py3."
+    },
+    {
+      "name": "tag empty",
+      "scope": ["template"],
+      "input": {
+        "tag": ""
+      },
+      "expected": "Image tag: Enter a tag such as latest, or a sha256: digest."
+    },
+    {
+      "name": "tag over 128 characters",
+      "scope": ["template"],
+      "input": {
+        "tag": {
+          "$repeat": ["a", 129]
+        }
+      },
+      "expected": "Image tag: Use at most 128 characters."
+    },
+    {
+      "name": "tag with a leading dash",
+      "scope": ["template"],
+      "input": {
+        "tag": "-x"
+      },
+      "expected": "Image tag: Use letters, digits and . _ - only (at most 128 characters), or a sha256: digest with 64 hex digits."
+    },
+    {
+      "name": "environment name starting with a digit",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "1BAD": "x"
+        }
+      },
+      "expected": "Environment variable 1BAD: Use letters, digits and underscores only, starting with a letter or an underscore, at most 64 characters."
+    },
+    {
+      "name": "environment name with a hyphen",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "A-B": "x"
+        }
+      },
+      "expected": "Environment variable A-B: Use letters, digits and underscores only, starting with a letter or an underscore, at most 64 characters."
+    },
+    {
+      "name": "environment name over 64 characters",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "$repeat:A:65": "x"
+        }
+      },
+      "expected": {
+        "$concat": [
+          "Environment variable ",
+          {
+            "$repeat": ["A", 65]
+          },
+          ": Use letters, digits and underscores only, starting with a letter or an underscore, at most 64 characters."
+        ]
+      }
+    },
+    {
+      "name": "reserved environment name PATH",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "PATH": "x"
+        }
+      },
+      "expected": "Environment variable PATH: This name is reserved by the platform. Choose another name."
+    },
+    {
+      "name": "reserved environment name in lower case",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "ld_preload": "x"
+        }
+      },
+      "expected": "Environment variable ld_preload: This name is reserved by the platform. Choose another name."
+    },
+    {
+      "name": "environment value of 100000 characters",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "A": {
+            "$repeat": ["x", 100000]
+          }
+        }
+      },
+      "expected": "Environment variable A must be at most 4096 characters."
+    },
+    {
+      "name": "environment value over 4096 characters",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "A": {
+            "$repeat": ["x", 4097]
+          }
+        }
+      },
+      "expected": "Environment variable A must be at most 4096 characters."
+    },
+    {
+      "name": "environment value with a NUL character",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "A": "a\u0000b"
+        }
+      },
+      "expected": "Environment variable A: The value cannot contain a NUL character."
+    },
+    {
+      "name": "more than 50 environment variables",
+      "scope": ["template", "launch"],
+      "input": {
+        "env": {
+          "$numbered": ["V", 51]
+        }
+      },
+      "expected": "Environment variables: At most 50 variables (plain and secret together)."
+    },
+    {
+      "name": "plain and secret variable with the same name",
+      "scope": ["template"],
+      "input": {
+        "env": {
+          "A": "1"
+        },
+        "secretEnv": {
+          "A": "2"
+        }
+      },
+      "expected": "Secret variable A: This name is also a plain variable. Use each name once.",
+      "skip": ["cli", "mcp", "go"]
+    },
+    {
+      "name": "port 0",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": 0
+          }
+        ]
+      },
+      "expected": "Port number in row 1 must be at least 1."
+    },
+    {
+      "name": "port 65536",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": 65536
+          }
+        ]
+      },
+      "expected": "Port number in row 1 must be at most 65535."
+    },
+    {
+      "name": "port -1",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": -1
+          }
+        ]
+      },
+      "expected": "Port number in row 1 must be at least 1."
+    },
+    {
+      "name": "port 1.5",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": 1.5
+          }
+        ]
+      },
+      "expected": "Port number in row 1 must be an integer.",
+      "skip": ["go"]
+    },
+    {
+      "name": "port 80a",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": "80a"
+          }
+        ]
+      },
+      "expected": "Port number in row 1 must be a number.",
+      "skip": ["go"]
+    },
+    {
+      "name": "second port out of range",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": 80
+          },
+          {
+            "port": 70000
+          }
+        ]
+      },
+      "expected": "Port number in row 2 must be at most 65535."
+    },
+    {
+      "name": "the same port twice",
+      "scope": ["template"],
+      "input": {
+        "ports": [
+          {
+            "port": 80
+          },
+          {
+            "port": 80,
+            "protocol": "tcp"
+          }
+        ]
+      },
+      "expected": "Ports: A port is listed twice with the same protocol. Remove the repeat."
+    },
+    {
+      "name": "arguments with a line break",
+      "scope": ["template"],
+      "input": {
+        "args": "a\nb"
+      },
+      "expected": "Launch arguments: Use one line: line breaks, tabs and NUL or other control characters are not allowed."
+    },
+    {
+      "name": "arguments with a NUL character",
+      "scope": ["template"],
+      "input": {
+        "args": "a\u0000b"
+      },
+      "expected": "Launch arguments: Use one line: line breaks, tabs and NUL or other control characters are not allowed."
+    },
+    {
+      "name": "arguments over 2000 characters",
+      "scope": ["template"],
+      "input": {
+        "args": {
+          "$repeat": ["a", 2001]
+        }
+      },
+      "expected": "Launch arguments must be at most 2000 characters."
+    },
+    {
+      "name": "label empty",
+      "scope": ["launch"],
+      "input": {
+        "label": ""
+      },
+      "expected": "Label must not be empty."
+    },
+    {
+      "name": "label of only spaces",
+      "scope": ["launch"],
+      "input": {
+        "label": "   "
+      },
+      "expected": "Label must not be empty."
+    },
+    {
+      "name": "label over 60 characters",
+      "scope": ["launch"],
+      "input": {
+        "label": {
+          "$repeat": ["a", 61]
+        }
+      },
+      "expected": "Label must be at most 60 characters."
+    },
+    {
+      "name": "label with a control character",
+      "scope": ["launch"],
+      "input": {
+        "label": "a\u0001b"
+      },
+      "expected": "Label: No control or invisible characters."
+    },
+    {
+      "name": "disk size 0",
+      "scope": ["launch"],
+      "input": {
+        "diskGb": 0
+      },
+      "expected": "Disk size must be at least 1."
+    },
+    {
+      "name": "disk size over 2000",
+      "scope": ["launch"],
+      "input": {
+        "diskGb": 2001
+      },
+      "expected": "Disk size must be at most 2000."
+    },
+    {
+      "name": "disk size 1.5",
+      "scope": ["launch"],
+      "input": {
+        "diskGb": 1.5
+      },
+      "expected": "Disk size must be an integer.",
+      "skip": ["go"]
+    }
+  ]
+}
