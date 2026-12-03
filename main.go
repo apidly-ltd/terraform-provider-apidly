@@ -11,6 +11,9 @@ import (
 	"github.com/apidly-ltd/terraform-provider-apidly/internal/provider"
 )
 
+// Generate the Terraform Registry docs/ folder from the provider schema and examples/.
+//go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-name apidly
+
 // registryAddress is the provider's source address on the public Terraform Registry (and OpenTofu Registry).
 const registryAddress = "registry.terraform.io/apidly-ltd/apidly"
 
