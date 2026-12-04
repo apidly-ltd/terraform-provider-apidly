@@ -141,7 +141,7 @@ func alternativesText(alts []client.Alternative) string {
 	if len(alts) == 0 {
 		return ""
 	}
-	lines := []string{"In stock now, the same or better:"}
+	lines := []string{"Available now, the same or better:"}
 	for _, a := range alts {
 		usd := a.HourlyPriceUsd
 		if usd == "" {
