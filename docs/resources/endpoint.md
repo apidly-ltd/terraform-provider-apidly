@@ -26,7 +26,7 @@ resource "apidly_endpoint" "chat" {
   # The endpoint's own proxy limit per minute, all keys together (1-1200; left out = the platform limit of 1200).
   rate_limit_per_minute = 300
 
-  # Hard cap per UTC month: at it the endpoint pauses itself and releases its workers.
+  # Monthly cap, checked every minute: at it the endpoint pauses itself and releases its workers.
   monthly_spend_cap_usd = "200"
   # Resume by itself when a new month starts below the cap (default: stay paused).
   resume_at_new_month = true
@@ -64,7 +64,7 @@ output "openai_base_url" {
 - `min_workers` (Number)
 - `model` (String) Create from a model (a Hub id, model page address or slug); the API picks template, plan and disk. Create-only.
 - `model_cache` (Attributes) Per-worker model cache (the feature may be switched off). (see [below for nested schema](#nestedatt--model_cache))
-- `monthly_spend_cap_usd` (String) Monthly spending cap per UTC month (checked every minute), in dollars (0.01 to 100000), on what the ledger charged for the endpoint's workers. At the cap the endpoint pauses itself (paused_reason spend_cap) and releases its workers; resuming is refused until the cap is raised or a new month starts. The month can end a few minutes of the workers' price above the cap. Left out on create, the platform's default cap for new endpoints (if one is set) applies and is read back. Changes in place. To remove a cap, use the console, the CLI or the API: a cap that is not in the configuration is kept, not removed.
+- `monthly_spend_cap_usd` (String) Monthly spending cap per UTC month, in dollars (0.01 to 100000), on what the ledger charged for the endpoint's workers. At the cap the endpoint pauses itself (paused_reason spend_cap) and releases its workers; resuming is refused until the cap is raised or a new month starts. The month can end a few minutes of the workers' price above the cap. Left out on create, the platform's default cap for new endpoints (if one is set) applies and is read back. Changes in place. To remove a cap, use the console, the CLI or the API: a cap that is not in the configuration is kept, not removed.
 - `name` (String) Name, 1 to 40 characters. Required for a manual setup; chosen by the API with model. Changes in place.
 - `plan_id` (String) Plan of the workers (manual setup). A change replaces the endpoint.
 - `rate_limit_per_minute` (Number) The endpoint's own proxy limit per minute, all keys together (1 to 1200). It can only lower the platform limit of 1200. Left out (or removed): the platform limit. Over it callers get 429 rate_limited with Retry-After. Changes in place.

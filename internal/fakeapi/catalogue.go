@@ -7,7 +7,7 @@ import (
 	"github.com/apidly-ltd/terraform-provider-apidly/internal/client"
 )
 
-// GET /gpus and GET /regions as the API server and regions.ts build them: both are derived rows, the
+// GET /gpus and GET /regions as apps/web/src/lib/api/v1/gpus.ts and regions.ts build them: both are derived rows, the
 // first from the plans, the second from the organization's servers. Neither route has filters.
 
 var availabilityRank = map[string]int{"available": 2, "limited": 1, "unavailable": 0}

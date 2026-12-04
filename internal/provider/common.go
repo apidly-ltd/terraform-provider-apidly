@@ -261,7 +261,7 @@ func addAPIError(diags *diag.Diagnostics, action string, err error, o errOpts) {
 			res = "apidly_server"
 		}
 		summary = "This server's machine is no longer available; replace the server."
-		detail = "The rental period of its machine ended and it cannot start again. Run: terraform apply -replace=" + res + ".<name>\n" + detail
+		detail = "The availability period of its machine ended and it cannot start again. Run: terraform apply -replace=" + res + ".<name>\n" + detail
 	}
 	if a := attrForCode(e.Code); a != "" {
 		diags.AddAttributeError(path.Root(a), summary, detail)

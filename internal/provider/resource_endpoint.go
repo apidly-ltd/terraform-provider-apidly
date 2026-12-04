@@ -166,7 +166,7 @@ func (r *endpointResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			Description: "Most all workers may cost together per hour, in dollars (0.01 to 100000). Removing it removes the cap."},
 		"monthly_spend_cap_usd": schema.StringAttribute{Optional: true, Computed: true, Validators: []validator.String{usdValidator},
 			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-			Description: "Monthly spending cap per UTC month (checked every minute), in dollars (0.01 to 100000), on what the ledger charged for the endpoint's workers. " +
+			Description: "Monthly spending cap per UTC month, in dollars (0.01 to 100000), on what the ledger charged for the endpoint's workers. " +
 				"At the cap the endpoint pauses itself (paused_reason spend_cap) and releases its workers; resuming is refused until the cap is " +
 				"raised or a new month starts. The month can end a few minutes of the workers' price above the cap. Left out on create, the " +
 				"platform's default cap for new endpoints (if one is set) applies and is read back. Changes in place. To remove a cap, " +
