@@ -192,7 +192,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"max_hourly_price_micros": stableStr("Interruptible: the most charged per hour of compute."),
 			"max_hourly_price_usd":    stableStr(""),
 			"available_until":         computedStr("When the machine's availability period ends."),
-			"interrupted_at":          computedStr("Interruptible: when the server was last paused because demand rose; null otherwise."),
+			"interrupted_at":          computedStr("Interruptible: when the server was last paused because the capacity was needed; null otherwise."),
 			"reserved_until":          computedStr("End of the server's current term; null without one."),
 			"launch_mode":             stableStr("ssh, jupyter or app: how the template starts."),
 			"started_at":              computedStr(""),
@@ -619,7 +619,7 @@ func savePartial(ctx context.Context, st *tfsdk.State, m serverModel, diags *dia
 var deploymentReasonText = map[string]string{
 	"no_capacity":          "no machine of this plan had room for it",
 	"price_moved":          "the price moved above what was agreed",
-	"provider_error":       "the host could not start it",
+	"provider_error":       "the machine could not be started",
 	"insufficient_balance": "your balance did not cover it; add credit in the console",
 	"start_crashed":        "the app stopped while starting",
 	// What the template or the request chose cannot run on any machine: the request is closed at the first machine.

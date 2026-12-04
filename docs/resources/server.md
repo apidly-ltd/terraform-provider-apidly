@@ -116,7 +116,7 @@ output "ssh" {
 - `hourly_price_micros` (String) Price per running hour, integer micros (millionths of a dollar) as a string.
 - `hourly_price_usd` (String)
 - `id` (String) Server id.
-- `interrupted_at` (String) Interruptible: when the server was last paused because demand rose; null otherwise.
+- `interrupted_at` (String) Interruptible: when the server was last paused because the capacity was needed; null otherwise.
 - `launch_mode` (String) ssh, jupyter or app: how the template starts.
 - `max_hourly_price_micros` (String) Interruptible: the most charged per hour of compute.
 - `max_hourly_price_usd` (String)

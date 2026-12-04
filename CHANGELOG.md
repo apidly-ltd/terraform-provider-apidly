@@ -5,7 +5,8 @@ Release notes for every published build are also on https://apidly.com/changelog
 
 ## [Unreleased]
 
-- Synced with the Apidly monorepo: spending-limit wording (checked every minute) in the budget and endpoint docs, simpler wording for the server hold and term end.
+- Clearer wording in the resource and data source documentation.
+- Spending-limit wording (checked every minute) in the budget and endpoint docs, simpler wording for the server hold and term end.
 
 ## [0.1.0] - 2026-12-04
 

@@ -260,7 +260,7 @@ func TestServerFailedDeploymentReason(t *testing.T) {
 		"alternatives": []map[string]any{{"planId": "plan_big", "name": "Big", "hourlyPriceMicros": "2000000", "hourlyPriceUsd": "2.000000", "withinAgreed": false}},
 	}}})
 	_, d := h.create(r, baseServer(nil))
-	wantErr(t, d, "the host could not start it", "plan_big")
+	wantErr(t, d, "the machine could not be started", "plan_big")
 }
 
 func TestServerPlanUnavailable(t *testing.T) {
