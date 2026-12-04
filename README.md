@@ -30,7 +30,7 @@ provider "apidly" {
 }
 ```
 
-Build the provider as described below and point Terraform at it with a dev override (see "Use a local build").
+The provider is not in the Terraform Registry yet. Download the zip for your platform from the [GitHub releases](https://github.com/apidly-ltd/terraform-provider-apidly/releases) (check it against the signed `SHA256SUMS` file), or build it as described below, and point Terraform at the binary with a dev override (see "Use a local build").
 
 ## Build
 
@@ -43,7 +43,7 @@ go build -o bin/terraform-provider-apidly .
 ## Test
 
 Every test runs against `internal/fakeapi`, an in-process stub of the public API on `127.0.0.1`. Nothing reaches a
-real host (`TestMain` refuses a non-loopback `APIDLY_API_URL`) and nothing costs money.
+real API (`TestMain` refuses a non-loopback `APIDLY_API_URL`) and nothing costs money.
 
 ```sh
 go vet ./...
