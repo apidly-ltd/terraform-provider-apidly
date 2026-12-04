@@ -193,7 +193,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"max_hourly_price_usd":    stableStr(""),
 			"available_until":         computedStr("When the machine's availability period ends."),
 			"interrupted_at":          computedStr("Interruptible: when the server was last paused because demand rose; null otherwise."),
-			"reserved_until":          computedStr("End of a reserved (prepaid) term on this server; null without one."),
+			"reserved_until":          computedStr("End of the server's current term; null without one."),
 			"launch_mode":             stableStr("ssh, jupyter or app: how the template starts."),
 			"started_at":              computedStr(""),
 			"stopped_at":              computedStr(""),

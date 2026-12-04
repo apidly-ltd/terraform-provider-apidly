@@ -68,7 +68,7 @@ output "openai_base_url" {
 - `name` (String) Name, 1 to 40 characters. Required for a manual setup; chosen by the API with model. Changes in place.
 - `plan_id` (String) Plan of the workers (manual setup). A change replaces the endpoint.
 - `rate_limit_per_minute` (Number) The endpoint's own proxy limit per minute, all keys together (1 to 1200). It can only lower the platform limit of 1200. Left out (or removed): the platform limit. Over it callers get 429 rate_limited with Retry-After. Changes in place.
-- `release_stopped_at_cap` (Boolean) The monthly cap does not pause a stopped endpoint, whose stopped workers' disks (and model cache) keep billing. true: at the cap those workers are released too, so spending truly stops (the next start is cold). The API's default is false. Changes in place.
+- `release_stopped_at_cap` (Boolean) The monthly cap does not pause a stopped endpoint, whose stopped workers' disks (and model cache) keep billing. true: at the cap those workers are released too (the next start is cold). The API's default is false. Changes in place.
 - `resume_at_new_month` (Boolean) true: an endpoint paused by its monthly cap resumes by itself when a new UTC month starts below the cap (the owner is mailed). Any other pause reason is never resumed by this. The API's default is false. Changes in place.
 - `rollout_max_surge` (Number)
 - `startup_seconds` (Number)

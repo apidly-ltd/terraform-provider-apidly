@@ -31,7 +31,7 @@ resource "apidly_budget" "monthly" {
 
 - `alert_thresholds` (Set of Number) Percent of the budget at which a notice is sent: any of 50, 80 and 100 (the API's default is all three). Left out, the current levels stay. Changes in place.
 - `confirm_hard_stop` (Boolean) Set to true to confirm that servers will be stopped when the budget is reached; the API requires this whenever `hard_stop` is turned on. Not read back.
-- `hard_stop` (Boolean) Stop servers when the budget is reached. Needs `monthly_budget_usd` and `confirm_hard_stop = true`. Changes in place.
+- `hard_stop` (Boolean) Stop servers when spending reaches the budget (spending is checked every minute, so a month can end a few minutes of usage above it). Needs `monthly_budget_usd` and `confirm_hard_stop = true`. Changes in place.
 - `low_balance_usd` (String) Balance under which the low-balance warning is sent, in US dollars, whole cents, 0.01 to 1000000.00. Leave it out for the platform's default level. Changes in place.
 - `monthly_budget_usd` (String) Monthly budget in US dollars, whole cents, 0.01 to 1000000.00, for example `500`. Leave it out for no budget. Changes in place.
 

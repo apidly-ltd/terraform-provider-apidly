@@ -123,7 +123,7 @@ output "ssh" {
 - `ram_gb` (Number)
 - `region` (String) Country the server runs in.
 - `region_code` (String) ISO 3166-1 alpha-2 code.
-- `reserved_until` (String) End of a reserved (prepaid) term on this server; null without one.
+- `reserved_until` (String) End of the server's current term; null without one.
 - `start_error` (String)
 - `start_warning` (String)
 - `started_at` (String)

@@ -66,7 +66,7 @@ func (r *budgetResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Description:   "Percent of the budget at which a notice is sent: any of 50, 80 and 100 (the API's default is all three). Left out, the current levels stay. Changes in place.",
 				Validators:    []validator.Set{setvalidator.SizeBetween(1, 3), setvalidator.ValueInt64sAre(int64validator.OneOf(50, 80, 100))}},
 			"hard_stop": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
-				Description: "Stop servers when the budget is reached. Needs `monthly_budget_usd` and `confirm_hard_stop = true`. Changes in place."},
+				Description: "Stop servers when spending reaches the budget (spending is checked every minute, so a month can end a few minutes of usage above it). Needs `monthly_budget_usd` and `confirm_hard_stop = true`. Changes in place."},
 			"confirm_hard_stop": schema.BoolAttribute{Optional: true,
 				Description: "Set to true to confirm that servers will be stopped when the budget is reached; the API requires this whenever `hard_stop` is turned on. Not read back."},
 			"low_balance_usd": schema.StringAttribute{Optional: true,

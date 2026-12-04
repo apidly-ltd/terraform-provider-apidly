@@ -176,7 +176,7 @@ func (r *endpointResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				"Any other pause reason is never resumed by this. The API's default is false. Changes in place."},
 		"release_stopped_at_cap": schema.BoolAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			Description: "The monthly cap does not pause a stopped endpoint, whose stopped workers' disks (and model cache) keep billing. " +
-				"true: at the cap those workers are released too, so spending truly stops (the next start is cold). The API's default is false. Changes in place."},
+				"true: at the cap those workers are released too (the next start is cold). The API's default is false. Changes in place."},
 		"model_cache": schema.SingleNestedAttribute{Optional: true, Description: "Per-worker model cache (the feature may be switched off).",
 			Attributes: map[string]schema.Attribute{
 				"enabled": schema.BoolAttribute{Required: true},

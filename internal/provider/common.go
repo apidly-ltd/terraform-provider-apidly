@@ -204,7 +204,7 @@ func addAPIError(diags *diag.Diagnostics, action string, err error, o errOpts) {
 		summary = "This organization reached its limit of GPUs active at once."
 		detail = "Nothing was created. Use fewer GPUs per server, stop or destroy a server, or ask support to raise the limit, then run apply again.\n" + detail
 	case e.Code == "instance_suspended":
-		summary = "Our team put this server on hold, so it cannot be started."
+		summary = "Apidly put this server on hold, so it cannot be started."
 		detail = "Nothing was changed. Only support can lift the hold: write to support with the request id below. Until then set power_state to \"stopped\" or remove the server from the configuration.\n" + detail
 	case e.Code == "ownership_debt":
 		summary = "Ownership cannot move while this organization owes money."
