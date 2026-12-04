@@ -1,4 +1,4 @@
-// Package client is a thin HTTP client for the Apidly Cloud public API (/api/v1).
+// Package client is a thin HTTP client for the Apidly public API (/api/v1).
 //
 // It handles authentication, retries, idempotency keys, pagination and error decoding. It knows nothing about
 // Terraform; the provider package maps its errors to diagnostics.

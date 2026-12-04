@@ -5,6 +5,7 @@ Release notes for every published build are also on https://apidly.com/changelog
 
 ## [Unreleased]
 
+- Product name in package descriptions and docs is now plain "Apidly"
 - Clearer wording in the resource and data source documentation.
 - Spending-limit wording (checked every minute) in the budget and endpoint docs, simpler wording for the server hold and term end.
 

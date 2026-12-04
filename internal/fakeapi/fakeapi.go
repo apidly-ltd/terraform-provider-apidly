@@ -1,4 +1,4 @@
-// Package fakeapi is an in-process stub of the Apidly Cloud public API (/api/v1) used by every provider test.
+// Package fakeapi is an in-process stub of the Apidly public API (/api/v1) used by every provider test.
 //
 // It implements only the paths the provider calls, keeps state in memory and follows the API's documented rules:
 // bearer token, error envelope, cursor pagination, Idempotency-Key replay (POST /servers, /volumes, /endpoints only,

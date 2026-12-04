@@ -1,4 +1,4 @@
-// Command terraform-provider-apidly is the Terraform provider for Apidly Cloud.
+// Command terraform-provider-apidly is the Terraform provider for Apidly.
 package main
 
 import (

@@ -11,7 +11,7 @@
 
 Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers and serverless inference, billed per second with no subscription.
 
-Terraform (and OpenTofu) provider for Apidly Cloud: servers, SSH keys, volumes, serverless endpoints, your own
+Terraform (and OpenTofu) provider for Apidly: servers, SSH keys, volumes, serverless endpoints, your own
 templates, webhooks, secrets, variable sets, scheduled actions, alerts and the budget, plus plan and template data sources, and a dry-run price quote for a server request (`apidly_server_quote`). Documentation: https://apidly.com/docs.
 
 ## Install

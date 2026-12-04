@@ -59,7 +59,7 @@ func (p *apidlyProvider) Metadata(_ context.Context, _ provider.MetadataRequest,
 
 func (p *apidlyProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manage Apidly Cloud GPU servers, volumes, SSH keys and serverless endpoints.",
+		Description: "Manage Apidly GPU servers, volumes, SSH keys and serverless endpoints.",
 		Attributes: map[string]schema.Attribute{
 			"api_key": schema.StringAttribute{
 				Optional:    true,
