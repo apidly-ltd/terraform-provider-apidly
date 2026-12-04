@@ -5,8 +5,10 @@ Release notes for every published build are also on https://apidly.com/changelog
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 - Documentation: contributing guide (bug reports, proposing changes, coding style, test policy), status note and CodeQL / OpenSSF Scorecard badges in the README.
-- Synced with the Apidly monorepo: `apidly_gpus` and `apidly_regions` data sources, the full `apidly_plans` filter set, `apidly_registry` example, registry docs generated from the schema (`internal/docgen`, `cmd`) with a sync test, a schema best-practice audit test, and monthly spending cap wording. No version tag is cut by this sync.
+- Synced with the Apidly monorepo: `apidly_gpus` and `apidly_regions` data sources, the full `apidly_plans` filter set, `apidly_registry` example, registry docs generated from the schema (`internal/docgen`, `cmd`) with a sync test, a schema best-practice audit test, and monthly spending cap wording. 
 
 ## [0.1]
 
