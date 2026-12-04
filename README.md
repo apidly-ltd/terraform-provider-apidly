@@ -9,7 +9,7 @@
 
 > **Status:** pre-1.0. Install from https://apidly.com/downloads; the API may still change between minor versions, and every change is listed in the [changelog](./CHANGELOG.md).
 
-Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers, serverless inference and model APIs, billed per second with no subscription.
+Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers and serverless inference, billed per second with no subscription.
 
 Terraform (and OpenTofu) provider for Apidly Cloud: servers, SSH keys, volumes, serverless endpoints, your own
 templates, webhooks, secrets, variable sets, scheduled actions, alerts and the budget, plus plan and template data sources, and a dry-run price quote for a server request (`apidly_server_quote`). Documentation: https://apidly.com/docs.
