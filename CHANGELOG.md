@@ -5,6 +5,7 @@ Release notes for every published build are also on https://apidly.com/changelog
 
 ## [Unreleased]
 
+- Security: docs-generator dependency goldmark updated to 1.7.17 (fixes GO-2026-5320, a documentation-tooling dependency that is not part of the shipped provider).
 - Product name in package descriptions and docs is now plain "Apidly"
 - Clearer description of virtual-machine servers.
 - Clearer wording in the resource and data source documentation.
