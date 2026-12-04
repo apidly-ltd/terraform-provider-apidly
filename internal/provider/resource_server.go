@@ -145,7 +145,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 				Description: "Browser terminal (the feature may be switched off). Create-only.", PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()}},
 			"kind": schema.StringAttribute{Optional: true, Computed: true,
 				Description: "container or vm. vm is a full virtual machine (a whole operating system reached by SSH only: no web portal, notebook or browser terminal; " +
-					"consumer GPUs, on-demand, can take several minutes to start) and needs a virtual machine template. Left out, the template decides and the value is read back. " +
+					"on some GPU plans, on-demand, can take several minutes to start) and needs a virtual machine template. Left out, the template decides and the value is read back. " +
 					"Create-only: a change replaces the server.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured(), stringplanmodifier.UseStateForUnknown()},
 				Validators:    []validator.String{stringvalidator.OneOf("container", "vm")}},

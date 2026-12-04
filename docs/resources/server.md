@@ -89,7 +89,7 @@ output "ssh" {
 - `env` (Map of String, Sensitive) Environment variables. Values are never returned by the API; drift is detected on the key names only. secret:NAME references pass through. A change replaces the server.
 - `fallback_plan_ids` (List of String) Plans to try in order when plan_id is out of stock. Create-only.
 - `keep_on_start_error` (Boolean) Never close this server automatically on a fatal start error.
-- `kind` (String) container or vm. vm is a full virtual machine (a whole operating system reached by SSH only: no web portal, notebook or browser terminal; consumer GPUs, on-demand, can take several minutes to start) and needs a virtual machine template. Left out, the template decides and the value is read back. Create-only: a change replaces the server.
+- `kind` (String) container or vm. vm is a full virtual machine (a whole operating system reached by SSH only: no web portal, notebook or browser terminal; on some GPU plans, on-demand, can take several minutes to start) and needs a virtual machine template. Left out, the template decides and the value is read back. Create-only: a change replaces the server.
 - `max_hourly_usd` (String) Guard: plan and create fail, with nothing sent, when the plan's hourly price (compute plus storage for disk_gb) is higher.
 - `note` (String) Plain-text note, up to 2000 characters. Changes in place; removing it clears it.
 - `power_state` (String) running or stopped. Left out, Terraform never starts or stops the server, so an automatic stop (idle, max runtime, schedule, spend cap) is not undone by the next apply. Set, apply starts or stops the server to match.
