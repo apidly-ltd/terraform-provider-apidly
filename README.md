@@ -102,6 +102,10 @@ The [`examples/`](./examples) folder has per-resource and data-source examples, 
 
 See [CHANGELOG.md](./CHANGELOG.md) and https://apidly.com/changelog.
 
+## Community
+
+Questions, ideas and things you built belong in [Discussions](https://github.com/apidly-ltd/terraform-provider-apidly/discussions). Reproducible bugs go in [Issues](https://github.com/apidly-ltd/terraform-provider-apidly/issues), and [good first issues](https://github.com/apidly-ltd/terraform-provider-apidly/labels/good%20first%20issue) are a place to start contributing. Vulnerabilities: see [SECURITY.md](./SECURITY.md), not a public thread.
+
 ## Links
 
 - Website: https://apidly.com
