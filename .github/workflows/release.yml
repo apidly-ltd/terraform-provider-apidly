@@ -36,4 +36,4 @@ jobs:
       - name: Attest build provenance (SLSA, Sigstore)
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
-          subject-checksums: dist/${{ github.event.repository.name }}_*_SHA256SUMS
+          subject-path: dist/*.zip
