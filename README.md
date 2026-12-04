@@ -2,8 +2,12 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 [![CI](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/ci.yml/badge.svg)](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/ci.yml)
-![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)
+[![CodeQL](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/codeql.yml/badge.svg)](https://github.com/apidly-ltd/terraform-provider-apidly/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/apidly-ltd/terraform-provider-apidly/badge)](https://securityscorecards.dev/viewer/?uri=github.com/apidly-ltd/terraform-provider-apidly)
+![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)
 [![Docs](https://img.shields.io/badge/docs-apidly.com-informational)](https://apidly.com/docs)
+
+> **Status:** pre-1.0. Install from https://apidly.com/downloads; the API may still change between minor versions, and every change is listed in the [changelog](./CHANGELOG.md).
 
 Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers, serverless inference and model APIs, billed per second with no subscription.
 
@@ -26,11 +30,11 @@ provider "apidly" {
 }
 ```
 
-(Once the first release is on the Terraform Registry. Until then build it as below.)
+Build the provider as described below and point Terraform at it with a dev override (see "Use a local build").
 
 ## Build
 
-Needs Go 1.25.8 or newer (see `go.mod`).
+Needs Go 1.26 or newer (see `go.mod`).
 
 ```sh
 go build -o bin/terraform-provider-apidly .
