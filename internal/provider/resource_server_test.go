@@ -260,7 +260,7 @@ func TestServerFailedDeploymentReason(t *testing.T) {
 		"alternatives": []map[string]any{{"planId": "plan_big", "name": "Big", "hourlyPriceMicros": "2000000", "hourlyPriceUsd": "2.000000", "withinAgreed": false}},
 	}}})
 	_, d := h.create(r, baseServer(nil))
-	wantErr(t, d, "the machine could not be started", "plan_big")
+	wantErr(t, d, "the host could not be started", "plan_big")
 }
 
 func TestServerPlanUnavailable(t *testing.T) {
@@ -298,7 +298,7 @@ func TestServerOwnerDebtKeyLimitAndNoCapacity(t *testing.T) {
 	wantErr(t, d, "monthly spending limit", "volumes")
 	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 503, Code: "no_capacity", Message: "x"})
 	_, d = h.create(NewServerResource(), baseServer(nil))
-	wantErr(t, d, "No machine has room", "another plan")
+	wantErr(t, d, "No host has room", "another plan")
 	h.f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 409, Code: "volume_machine_busy", Message: "x"})
 	_, d = h.create(NewServerResource(), baseServer(nil))
 	wantErr(t, d, "holds this volume cannot take this plan", "Do not change the configuration")

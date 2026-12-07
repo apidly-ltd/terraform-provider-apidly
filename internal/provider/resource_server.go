@@ -127,7 +127,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"volume_mount_path": schema.StringAttribute{Optional: true, PlanModifiers: replaceStr, Description: "Where the volume is mounted; needs volume_id.",
 				Validators: []validator.String{stringvalidator.AlsoRequires(path.MatchRoot("volume_id"))}},
 			"constraints": schema.SingleNestedAttribute{Optional: true, Attributes: constraintsSchemaAttributes(),
-				Description:   "Hardware needs for the machine. Create-only: kept in state as sent. A change replaces the server.",
+				Description:   "Hardware needs for the host. Create-only: kept in state as sent. A change replaces the server.",
 				PlanModifiers: []planmodifier.Object{objectplanmodifier.RequiresReplace()}},
 			"pricing": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("on_demand"),
 				Description:   "on_demand (default) or interruptible (may be switched off for the account). A change replaces the server.",
@@ -157,7 +157,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"note": schema.StringAttribute{Optional: true, Description: "Plain-text note, up to 2000 characters. Changes in place; removing it clears it.",
 				Validators: []validator.String{stringvalidator.LengthBetween(1, 2000)}},
 			"auto_extend": schema.BoolAttribute{Optional: true, Computed: true,
-				Description:   "Move the server to a new machine shortly before its machine's availability period ends (disk contents are not moved). Not offered with a volume or a reserved term.",
+				Description:   "Move the server to a new host shortly before its host's availability period ends (disk contents are not moved). Not offered with a volume or a reserved term.",
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}},
 			"keep_on_start_error": schema.BoolAttribute{Optional: true, Computed: true,
 				Description:   "Never close this server automatically on a fatal start error.",
@@ -191,7 +191,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"storage_hourly_usd":      stableStr(""),
 			"max_hourly_price_micros": stableStr("Interruptible: the most charged per hour of compute."),
 			"max_hourly_price_usd":    stableStr(""),
-			"available_until":         computedStr("When the machine's availability period ends."),
+			"available_until":         computedStr("When the host's availability period ends."),
 			"interrupted_at":          computedStr("Interruptible: when the server was last paused because the capacity was needed; null otherwise."),
 			"reserved_until":          computedStr("End of the server's current term; null without one."),
 			"launch_mode":             stableStr("ssh, jupyter or app: how the template starts."),
@@ -617,17 +617,17 @@ func savePartial(ctx context.Context, st *tfsdk.State, m serverModel, diags *dia
 }
 
 var deploymentReasonText = map[string]string{
-	"no_capacity":          "no machine of this plan had room for it",
+	"no_capacity":          "no host of this plan had room for it",
 	"price_moved":          "the price moved above what was agreed",
-	"provider_error":       "the machine could not be started",
+	"provider_error":       "the host could not be started",
 	"insufficient_balance": "your balance did not cover it; add credit in the console",
 	"start_crashed":        "the app stopped while starting",
-	// What the template or the request chose cannot run on any machine: the request is closed at the first machine.
+	// What the template or the request chose cannot run on any host: the request is closed at the first host.
 	"registry_login_failed": "the image's registry refused the login; check the registry credentials of the template",
-	"image_pull_failed":     "no machine could download the image; check its name and tag",
-	"image_not_found":       "no machine could find the image; check the image name on the template (and the registry address for an image that is not on Docker Hub)",
+	"image_pull_failed":     "no host could download the image; check its name and tag",
+	"image_not_found":       "no host could find the image; check the image name on the template (and the registry address for an image that is not on Docker Hub)",
 	"image_tag_not_found":   "the image exists, but not with this tag; check the tag on the template",
-	"wrong_cpu_type":        "the image is built for a different CPU type than our machines; use an image built for linux/amd64",
+	"wrong_cpu_type":        "the image is built for a different CPU type than the host; use an image built for linux/amd64",
 	"command_not_found":     "the start command was not found in the image; check the command and arguments (the program must exist inside the image, with its full path)",
 	"entry_not_executable":  "the file the image starts is not allowed to run; make it executable in the image or set another start command",
 	"disk_too_small":        "the disk is too small for the image; choose a larger disk_gb",
@@ -904,7 +904,7 @@ func (r *serverResource) setPower(ctx context.Context, id, want string) error {
 			return false, s.Status, nil // in a transition: wait, then decide
 		}
 		if want == "running" && s.Status == "interrupted" {
-			// The start request is queued until the machine has room at the agreed price.
+			// The start request is queued until the host has room at the agreed price.
 			if _, err := r.c.ServerAction(ctx, id, action); err != nil && !client.HasCode(err, "invalid_state") {
 				return false, s.Status, err
 			}
@@ -919,7 +919,7 @@ func (r *serverResource) setPower(ctx context.Context, id, want string) error {
 		return false, s.Status, nil
 	})
 	if errors.Is(err, errTimeout) && want == "running" && lastStatus == "interrupted" {
-		return fmt.Errorf("%w: the server is interrupted; its start request stays queued and it starts when its machine has room at the agreed price", err)
+		return fmt.Errorf("%w: the server is interrupted; its start request stays queued and it starts when its host has room at the agreed price", err)
 	}
 	return err
 }

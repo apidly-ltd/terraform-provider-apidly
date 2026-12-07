@@ -83,9 +83,9 @@ output "ssh" {
 ### Optional
 
 - `allow_self_stop` (Boolean) The server may stop itself with its own token. Create-only.
-- `auto_extend` (Boolean) Move the server to a new machine shortly before its machine's availability period ends (disk contents are not moved). Not offered with a volume or a reserved term.
+- `auto_extend` (Boolean) Move the server to a new host shortly before its host's availability period ends (disk contents are not moved). Not offered with a volume or a reserved term.
 - `automation` (Attributes) Automatic stop and destroy rules this configuration manages. Left out: the organization's default automatic stop applies (see automation_rules) and Terraform does not touch the rules. automation = {} opts out of the defaults at create. Only the rules set here are kept in line with the configuration; removing one clears it. (see [below for nested schema](#nestedatt--automation))
-- `constraints` (Attributes) Hardware needs for the machine. Create-only: kept in state as sent. A change replaces the server. (see [below for nested schema](#nestedatt--constraints))
+- `constraints` (Attributes) Hardware needs for the host. Create-only: kept in state as sent. A change replaces the server. (see [below for nested schema](#nestedatt--constraints))
 - `env` (Map of String, Sensitive) Environment variables. Values are never returned by the API; drift is detected on the key names only. secret:NAME references pass through. A change replaces the server.
 - `fallback_plan_ids` (List of String) Plans to try in order when plan_id is out of stock. Create-only.
 - `keep_on_start_error` (Boolean) Never close this server automatically on a fatal start error.
@@ -106,7 +106,7 @@ output "ssh" {
 ### Read-Only
 
 - `automation_rules` (Attributes) The rules in force on the server, read back (organization defaults included). (see [below for nested schema](#nestedatt--automation_rules))
-- `available_until` (String) When the machine's availability period ends.
+- `available_until` (String) When the host's availability period ends.
 - `connection_info` (String, Sensitive) Connection details as JSON (only while running). Read with jsondecode(). Sensitive: for a key whose creator may see them it carries the app's sign-in details (a password or an access token). Named connection_info because connection is reserved by Terraform.
 - `continent` (String)
 - `created_at` (String)

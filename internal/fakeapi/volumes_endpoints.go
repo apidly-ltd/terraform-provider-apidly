@@ -21,7 +21,7 @@ func (f *Fake) volumesRoute(w http.ResponseWriter, r *http.Request, m string, se
 			return
 		}
 		if size > 1000 {
-			writeErr(w, 409, "no_volume_space", "No machine of this plan has room for a volume that size.")
+			writeErr(w, 409, "no_volume_space", "No host of this plan has room for a volume that size.")
 			return
 		}
 		h := volumeHourly(size)

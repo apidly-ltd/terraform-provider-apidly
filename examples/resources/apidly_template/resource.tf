@@ -23,7 +23,7 @@ resource "apidly_template" "trainer" {
 
   # How the platform reaches the model API in the container (api: http or openai).
   inference = { api = "openai", health_path = "/health", port = 8000 }
-  # For nvidia/cuda and pytorch/pytorch images only: use the newest CUDA tag the machine supports.
+  # For nvidia/cuda and pytorch/pytorch images only: use the newest CUDA tag the host supports.
   # latest_cuda_tag = true
 }
 

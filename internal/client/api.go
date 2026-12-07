@@ -214,7 +214,7 @@ func (c *Client) VolumeOffer(ctx context.Context, planID string, sizeGb int64) (
 		out.Option = out.Offer
 	}
 	if out.Option == nil {
-		return nil, &APIError{Status: http.StatusConflict, Code: "no_volume_space", Message: "No machine of this plan has room for a volume of that size right now.", Method: http.MethodGet, Path: "/volumes/options"}
+		return nil, &APIError{Status: http.StatusConflict, Code: "no_volume_space", Message: "No host of this plan has room for a volume of that size right now.", Method: http.MethodGet, Path: "/volumes/options"}
 	}
 	return out.Option, nil
 }

@@ -174,7 +174,7 @@ func (r *templateResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 					"port": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.Between(1, 65535)}},
 				}},
 			"latest_cuda_tag": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
-				Description: "Only for the CUDA base images (`nvidia/cuda`, `pytorch/pytorch`): start on the newest known tag the chosen machine's CUDA version supports instead of the fixed `tag`. " +
+				Description: "Only for the CUDA base images (`nvidia/cuda`, `pytorch/pytorch`): start on the newest known tag the chosen host's CUDA version supports instead of the fixed `tag`. " +
 					"The API refuses `true` for another image. Default `false`."},
 			"revision":   schema.Int64Attribute{Computed: true, Description: "Saved revision the template is at; every change adds one."},
 			"created_at": computed("When the template was created."),

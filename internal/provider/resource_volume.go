@@ -65,7 +65,7 @@ func (r *volumeResource) Metadata(_ context.Context, req resource.MetadataReques
 func (r *volumeResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	useState := []planmodifier.String{stringplanmodifier.UseStateForUnknown()}
 	resp.Schema = schema.Schema{
-		Description: "A persistent volume. It lives on one machine; a server of the same plan on that machine mounts it with volume_id. " +
+		Description: "A persistent volume. It lives on one host; a server of the same plan on that host mounts it with volume_id. " +
 			"Deleting a volume deletes its data for good, so deletion_protection is on by default.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{Computed: true, PlanModifiers: useState},
@@ -74,7 +74,7 @@ func (r *volumeResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"size_gb": schema.Int64Attribute{Required: true, Description: "Size in GB (10 to 2000). A volume cannot be resized: a change replaces it (and its data).",
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 				Validators:    []validator.Int64{int64validator.Between(10, 2000)}},
-			"plan_id": schema.StringAttribute{Required: true, Description: "GPU plan the volume is for (it is placed on a machine that offers it). A change replaces it.",
+			"plan_id": schema.StringAttribute{Required: true, Description: "GPU plan the volume is for (it is placed on a host that offers it). A change replaces it.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 				Validators:    []validator.String{stringvalidator.LengthBetween(1, 80)}},
 			"max_hourly_usd": schema.StringAttribute{Optional: true, Validators: []validator.String{usdValidator},

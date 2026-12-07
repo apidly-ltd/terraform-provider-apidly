@@ -114,7 +114,7 @@ func TestRetriesStopAfterThreeAttempts(t *testing.T) {
 func TestNoCapacityIsNotRetried(t *testing.T) {
 	f := fakeapi.New()
 	t.Cleanup(f.Close)
-	f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 503, Code: "no_capacity", Message: "No machine has room.", Times: 3})
+	f.Script(&fakeapi.Scripted{Method: "POST", Path: "/servers", Status: 503, Code: "no_capacity", Message: "No host has room.", Times: 3})
 	c, _ := newClient(t, f)
 	_, _, err := c.CreateServer(context.Background(), client.CreateServerRequest{PlanID: "plan_small", TemplateID: "tpl_ubuntu", Label: "x", DiskGb: 20}, client.NewIdempotencyKey())
 	if !client.HasCode(err, "no_capacity") || f.Count("POST", "/servers") != 1 {

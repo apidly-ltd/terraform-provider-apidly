@@ -3,12 +3,12 @@
 page_title: "apidly_volume Resource - apidly"
 subcategory: ""
 description: |-
-  A persistent volume. It lives on one machine; a server of the same plan on that machine mounts it with volume_id. Deleting a volume deletes its data for good, so deletion_protection is on by default.
+  A persistent volume. It lives on one host; a server of the same plan on that host mounts it with volume_id. Deleting a volume deletes its data for good, so deletion_protection is on by default.
 ---
 
 # apidly_volume (Resource)
 
-A persistent volume. It lives on one machine; a server of the same plan on that machine mounts it with volume_id. Deleting a volume deletes its data for good, so deletion_protection is on by default.
+A persistent volume. It lives on one host; a server of the same plan on that host mounts it with volume_id. Deleting a volume deletes its data for good, so deletion_protection is on by default.
 
 ## Example Usage
 
@@ -30,7 +30,7 @@ resource "apidly_volume" "datasets" {
 ### Required
 
 - `name` (String) Name, 1 to 60 characters. Changes in place.
-- `plan_id` (String) GPU plan the volume is for (it is placed on a machine that offers it). A change replaces it.
+- `plan_id` (String) GPU plan the volume is for (it is placed on a host that offers it). A change replaces it.
 - `size_gb` (Number) Size in GB (10 to 2000). A volume cannot be resized: a change replaces it (and its data).
 
 ### Optional

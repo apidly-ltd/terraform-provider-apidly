@@ -3,12 +3,12 @@
 page_title: "apidly_regions Data Source - apidly"
 subcategory: ""
 description: |-
-  Regions the organization's current servers run in, with a server count. Plans are not pinned to a region: a server is placed on the best matching machine at launch. The API has no filters for this list.
+  Regions the organization's current servers run in, with a server count. Plans are not pinned to a region: a server is placed on the best matching host at launch. The API has no filters for this list.
 ---
 
 # apidly_regions (Data Source)
 
-Regions the organization's current servers run in, with a server count. Plans are not pinned to a region: a server is placed on the best matching machine at launch. The API has no filters for this list.
+Regions the organization's current servers run in, with a server count. Plans are not pinned to a region: a server is placed on the best matching host at launch. The API has no filters for this list.
 
 ## Example Usage
 

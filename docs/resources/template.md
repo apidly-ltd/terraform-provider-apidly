@@ -38,7 +38,7 @@ resource "apidly_template" "trainer" {
 
   # How the platform reaches the model API in the container (api: http or openai).
   inference = { api = "openai", health_path = "/health", port = 8000 }
-  # For nvidia/cuda and pytorch/pytorch images only: use the newest CUDA tag the machine supports.
+  # For nvidia/cuda and pytorch/pytorch images only: use the newest CUDA tag the host supports.
   # latest_cuda_tag = true
 }
 
@@ -66,7 +66,7 @@ variable "wandb_api_key" {
 - `description` (String) Longer description, up to 8000 characters.
 - `env` (Map of String) Variables every server of this template starts with (names and values are stored in the template and visible to your team). Use `secret_env` for passwords and tokens.
 - `inference` (Attributes) How the platform reaches the model API inside a server of this template: `api` (`http`, `openai` or `tgi`), the `health_path` it probes and the `port`. Removed from the configuration, the template declares none. (see [below for nested schema](#nestedatt--inference))
-- `latest_cuda_tag` (Boolean) Only for the CUDA base images (`nvidia/cuda`, `pytorch/pytorch`): start on the newest known tag the chosen machine's CUDA version supports instead of the fixed `tag`. The API refuses `true` for another image. Default `false`.
+- `latest_cuda_tag` (Boolean) Only for the CUDA base images (`nvidia/cuda`, `pytorch/pytorch`): start on the newest known tag the chosen host's CUDA version supports instead of the fixed `tag`. The API refuses `true` for another image. Default `false`.
 - `min_vram_gb` (Number) Smallest GPU memory the template runs on, 0 to 640 GB. Default 0.
 - `on_start` (String, Deprecated) Deprecated name of start_script.
 - `ports` (Attributes List) Ports the container listens on (up to 64). (see [below for nested schema](#nestedatt--ports))

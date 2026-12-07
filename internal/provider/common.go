@@ -219,10 +219,10 @@ func addAPIError(diags *diag.Diagnostics, action string, err error, o errOpts) {
 		summary = "The platform did not accept the reserved term."
 		detail = "Nothing was charged. Run apply again later.\n" + detail
 	case e.Code == "volume_machine_busy":
-		summary = "The machine that holds this volume cannot take this plan right now."
-		detail = "Nothing was created and the volume's data is kept. Do not change the configuration: wait a while (for example until a server using the machine's GPU has stopped), then run apply again. The provider does not retry this by itself.\n" + detail
+		summary = "The host that holds this volume cannot take this plan right now."
+		detail = "Nothing was created and the volume's data is kept. Do not change the configuration: wait a while (for example until a server using the host's GPU has stopped), then run apply again. The provider does not retry this by itself.\n" + detail
 	case e.Code == "no_capacity":
-		summary = "No machine has room for this right now."
+		summary = "No host has room for this right now."
 		detail = "Try again later, or choose another plan or GPU.\n" + detail
 	case e.Status == 402 || e.Code == "insufficient_balance":
 		summary = "Your balance does not cover this. Add credit in the console and run apply again."
@@ -260,8 +260,8 @@ func addAPIError(diags *diag.Diagnostics, action string, err error, o errOpts) {
 		if res == "" {
 			res = "apidly_server"
 		}
-		summary = "This server's machine is no longer available; replace the server."
-		detail = "The availability period of its machine ended and it cannot start again. Run: terraform apply -replace=" + res + ".<name>\n" + detail
+		summary = "This server's host is no longer available; replace the server."
+		detail = "The availability period of its host ended and it cannot start again. Run: terraform apply -replace=" + res + ".<name>\n" + detail
 	}
 	if a := attrForCode(e.Code); a != "" {
 		diags.AddAttributeError(path.Root(a), summary, detail)

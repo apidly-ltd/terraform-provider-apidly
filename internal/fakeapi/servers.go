@@ -408,7 +408,7 @@ func (f *Fake) serverAction(w http.ResponseWriter, action string, s *serverState
 			return
 		}
 		if s.server.StatusReason != nil && *s.server.StatusReason == "rental_ended" {
-			writeErr(w, 409, "rental_ended", "The availability period of this server's machine has ended.")
+			writeErr(w, 409, "rental_ended", "The availability period of this server's host has ended.")
 			return
 		}
 		if st != "stopped" && st != "interrupted" {

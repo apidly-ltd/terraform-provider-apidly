@@ -37,8 +37,8 @@ data "apidly_plans" "fast_network" {
 ### Optional
 
 - `availability` (String)
-- `cpu_family` (String) Some machine of the plan has a CPU of this family.
-- `direct_ports` (Boolean) true: some machine of the plan has direct port access.
+- `cpu_family` (String) Some host of the plan has a CPU of this family.
+- `direct_ports` (Boolean) true: some host of the plan has direct port access.
 - `gpu` (String)
 - `hosting` (String) Filter by infrastructure tier.
 - `limit` (Number) Stop after this many plans (default: all pages).
@@ -46,23 +46,23 @@ data "apidly_plans" "fast_network" {
 - `max_interruptible_price_usd` (String) Most to pay per hour for the interruptible price, USD; a plan with no interruptible price never matches.
 - `max_price_usd` (String)
 - `max_vram_gb` (Number) At most this much memory on each GPU, GB.
-- `min_cuda_major` (Number) Some machine of the plan supports this CUDA major version or newer.
-- `min_disk_bandwidth_mbps` (Number) Some machine of the plan reads its disk at this many MB/s or more.
+- `min_cuda_major` (Number) Some host of the plan supports this CUDA major version or newer.
+- `min_disk_bandwidth_mbps` (Number) Some host of the plan reads its disk at this many MB/s or more.
 - `min_disk_gb` (Number) The plan comes with at least this much disk, GB.
-- `min_down_mbps` (Number) Some machine of the plan has this much inbound bandwidth in Mbps or more.
+- `min_down_mbps` (Number) Some host of the plan has this much inbound bandwidth in Mbps or more.
 - `min_gpus` (Number)
-- `min_pcie_bandwidth_gbps` (Number) Some machine of the plan has this much CPU-to-GPU (PCIe) bandwidth, GB/s, or more.
+- `min_pcie_bandwidth_gbps` (Number) Some host of the plan has this much CPU-to-GPU (PCIe) bandwidth, GB/s, or more.
 - `min_perf_index` (Number) Least Apidly performance index (one GPU of the reference model = 100).
 - `min_perf_score` (Number, Deprecated)
 - `min_ram_gb` (Number)
-- `min_up_mbps` (Number) Some machine of the plan has this much outbound bandwidth in Mbps or more.
+- `min_up_mbps` (Number) Some host of the plan has this much outbound bandwidth in Mbps or more.
 - `min_vcpus` (Number)
 - `min_vram_gb` (Number) Memory of each GPU, GB.
 - `query` (String) The same filters as one line, for example `vram>=24 gpus>=2 price<1.5`. Combined with the other filters.
 - `region` (String)
 - `reliability` (String) Filter by reliability tier: high.
 - `sort` (String)
-- `static_ip` (Boolean) true: some machine of the plan has a fixed public address.
+- `static_ip` (Boolean) true: some host of the plan has a fixed public address.
 
 ### Read-Only
 

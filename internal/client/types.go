@@ -22,7 +22,7 @@ type Constraints struct {
 	MinUpMbps    *int64  `json:"minUpMbps,omitempty"`
 	MinCudaMajor *int64  `json:"minCudaMajor,omitempty"`
 	DirectPorts  *bool   `json:"directPorts,omitempty"`
-	// CPUFamily, MinDiskBandwidthMBps, MinPcieBandwidthGBps and StaticIP: machine CPU family, disk read MB/s, CPU-to-GPU
+	// CPUFamily, MinDiskBandwidthMBps, MinPcieBandwidthGBps and StaticIP: host CPU family, disk read MB/s, CPU-to-GPU
 	// GB/s and a fixed address.
 	CPUFamily            *string  `json:"cpuFamily,omitempty"`
 	MinDiskBandwidthMBps *int64   `json:"minDiskBandwidthMBps,omitempty"`
@@ -322,7 +322,7 @@ type Template struct {
 	SecretEnvKeys []string `json:"secretEnvKeys,omitempty"`
 	RegistryID    *string  `json:"registryId"`
 	// Inference is how the platform talks to the server's model API (nil: none declared); LatestCudaTag follows the
-	// newest known CUDA image tag the machine supports.
+	// newest known CUDA image tag the host supports.
 	Inference     *TemplateInference `json:"inference"`
 	LatestCudaTag bool               `json:"latestCudaTag"`
 	Revision      int64              `json:"revision,omitempty"`

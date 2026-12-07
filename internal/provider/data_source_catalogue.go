@@ -109,7 +109,7 @@ func (d *regionsDataSource) Metadata(_ context.Context, req datasource.MetadataR
 func (d *regionsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Description: "Regions the organization's current servers run in, with a server count. Plans are not pinned to a region: a server is " +
-			"placed on the best matching machine at launch. The API has no filters for this list.",
+			"placed on the best matching host at launch. The API has no filters for this list.",
 		Attributes: map[string]schema.Attribute{
 			"regions": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 				"region":      schema.StringAttribute{Computed: true, Description: "English country name, as on the server objects."},
