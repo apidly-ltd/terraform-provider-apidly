@@ -144,8 +144,8 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			"web_terminal": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
 				Description: "Browser terminal (the feature may be switched off). Create-only.", PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()}},
 			"kind": schema.StringAttribute{Optional: true, Computed: true,
-				Description: "container or vm. vm is a full virtual machine (a whole operating system reached by SSH only: no web portal, notebook or browser terminal; " +
-					"on some GPU plans, on-demand, can take several minutes to start) and needs a virtual machine template. Left out, the template decides and the value is read back. " +
+				Description: "container or vm. vm is a full virtual server (a whole operating system reached by SSH only: no web portal, notebook or browser terminal; " +
+					"on some GPU plans, on-demand, can take several minutes to start) and needs a VM template. Left out, the template decides and the value is read back. " +
 					"Create-only: a change replaces the server.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured(), stringplanmodifier.UseStateForUnknown()},
 				Validators:    []validator.String{stringvalidator.OneOf("container", "vm")}},
@@ -173,7 +173,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 					"is not undone by the next apply. Set, apply starts or stops the server to match.",
 				PlanModifiers: useState, Validators: []validator.String{stringvalidator.OneOf("running", "stopped")}},
 			"status":                  computedStr("API status (ten values; power_state folds them)."),
-			"status_reason":           computedStr("Machine-readable reason, for example rental_ended."),
+			"status_reason":           computedStr("Reason code, for example rental_ended."),
 			"status_message":          computedStr(""),
 			"start_error":             computedStr(""),
 			"start_warning":           computedStr(""),
