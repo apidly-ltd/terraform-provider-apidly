@@ -68,12 +68,15 @@ type teamState struct {
 	alertSeq    []string
 	budget      budgetRec
 	secretInUse map[string]bool
+	apiKeys     map[string]*apiKeyRec
+	apiKeySeq   []string
+	spent       int64
 }
 
 func (f *Fake) team() *teamState {
 	if f.tm.webhooks == nil {
 		f.tm = teamState{webhooks: map[string]*webhookRec{}, secrets: map[string]*secretRec{}, varSets: map[string]*varSetRec{},
-			sched: map[string]*schedRec{}, alerts: map[string]*alertRec{}, budget: budgetRec{Thresholds: []int64{50, 80, 100}}}
+			sched: map[string]*schedRec{}, alerts: map[string]*alertRec{}, apiKeys: map[string]*apiKeyRec{}, budget: budgetRec{Thresholds: []int64{50, 80, 100}}}
 	}
 	return &f.tm
 }
@@ -784,6 +787,28 @@ func (b *budgetRec) out() map[string]any {
 
 func (f *Fake) budgetRoute(w http.ResponseWriter, m string, seg []string, body map[string]any) {
 	b := &f.team().budget
+	if len(seg) == 2 && seg[1] == "status" && m == http.MethodGet {
+		spent := f.team().spent
+		level, pct := "none", 0.0
+		var bm, bu any
+		if b.MonthlyMicros != nil {
+			bm, bu = strconv.FormatInt(*b.MonthlyMicros, 10), fmt.Sprintf("%d.%06d", *b.MonthlyMicros/1_000_000, *b.MonthlyMicros%1_000_000)
+			pct = float64(spent) * 100 / float64(*b.MonthlyMicros)
+			switch {
+			case pct >= 100:
+				level = "reached"
+			case pct >= 80:
+				level = "critical"
+			case pct >= 50:
+				level = "warn"
+			default:
+				level = "ok"
+			}
+		}
+		writeJSON(w, 200, map[string]any{"status": map[string]any{"month": "2026-11", "level": level, "percent": pct, "hardStop": b.HardStop,
+			"spentMicros": strconv.FormatInt(spent, 10), "spentUsd": fmt.Sprintf("%d.%06d", spent/1_000_000, spent%1_000_000), "budgetMicros": bm, "budgetUsd": bu}})
+		return
+	}
 	if len(seg) != 1 {
 		writeErr(w, 500, "fake_unknown_path", "fakeapi: unknown path "+m+" /"+strings.Join(seg, "/"))
 		return

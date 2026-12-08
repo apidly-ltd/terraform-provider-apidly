@@ -156,6 +156,7 @@ var testClientHook func(*client.Client)
 func (p *apidlyProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		NewSSHKeyResource,
+		NewAPIKeyResource,
 		NewServerResource,
 		NewVolumeResource,
 		NewEndpointResource,
@@ -178,5 +179,6 @@ func (p *apidlyProvider) DataSources(_ context.Context) []func() datasource.Data
 		NewTemplatesDataSource,
 		NewTemplateDataSource,
 		NewServerQuoteDataSource,
+		NewBudgetStatusDataSource,
 	}
 }

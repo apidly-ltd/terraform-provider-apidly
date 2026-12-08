@@ -440,6 +440,8 @@ func (f *Fake) route(w http.ResponseWriter, r *http.Request, p string, body map[
 		f.scheduledRoute(w, r, m, seg, body)
 	case seg[0] == "alerts":
 		f.alertsRoute(w, m, seg, body)
+	case seg[0] == "api-keys":
+		f.apiKeysRoute(w, m, seg, body)
 	case seg[0] == "budget":
 		f.budgetRoute(w, m, seg, body)
 	case seg[0] == "plans" && len(seg) == 1 && m == http.MethodGet:
