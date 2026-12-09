@@ -46,7 +46,7 @@ type CreateServerRequest struct {
 	VariableSetIDs  []string          `json:"variableSetIds,omitempty"`
 	AllowSelfStop   bool              `json:"allowSelfStop,omitempty"`
 	WebTerminal     bool              `json:"webTerminal,omitempty"`
-	// Kind is "vm" for a full virtual machine (the template must be a virtual machine template); empty = the template decides.
+	// Kind is "vm" for a full VM (the template must be a VM template); empty = the template decides.
 	Kind string   `json:"kind,omitempty"`
 	Tags []string `json:"tags,omitempty"`
 	// Automation is sent as is: absent = organization defaults, {} = none, keys = rules.
@@ -75,7 +75,7 @@ type Server struct {
 	InterruptedAt        *string  `json:"interruptedAt"`
 	ReservedUntil        *string  `json:"reservedUntil"`
 	LaunchMode           string   `json:"launchMode,omitempty"`
-	// Kind is "vm" for a full virtual machine (SSH only), "container" otherwise.
+	// Kind is "vm" for a full VM (SSH only), "container" otherwise.
 	Kind                string          `json:"kind,omitempty"`
 	GPUModel            string          `json:"gpuModel"`
 	GPUCount            int64           `json:"gpuCount"`
