@@ -160,7 +160,7 @@ func (r *templateResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			"recommended_vram_gb": schema.Int64Attribute{Optional: true, Description: "GPU memory recommended, 1 to 640 GB.",
 				Validators: []validator.Int64{int64validator.Between(1, 640)}},
 			"constraints_json": schema.StringAttribute{Optional: true,
-				Description: "Hardware needs as a JSON object (`jsonencode({ minRamGb = 32, hosting = \"datacenter\" })`): any of `minGpuCount`, `minRamGb`, `minDiskGb`, `minDownMbps`, `minUpMbps`, `minCpuCores`, `minCudaMajor`, `region`, `hosting`, `reliability`, `directPorts`, `cpuFamily`, `minDiskBandwidthMBps`, `minPcieBandwidthGBps`, `staticIp`, the GPU generation and model lists and `readyProbe`. Plans that miss them are refused for this template.",
+				Description: "Hardware needs as a JSON object (`jsonencode({ minRamGb = 32, hosting = \"enhanced\" })`): any of `minGpuCount`, `minRamGb`, `minDiskGb`, `minDownMbps`, `minUpMbps`, `minCpuCores`, `minCudaMajor`, `region`, `hosting`, `reliability`, `directPorts`, `cpuFamily`, `minDiskBandwidthMBps`, `minPcieBandwidthGBps`, `staticIp`, the GPU generation and model lists and `readyProbe`. Plans that miss them are refused for this template.",
 				Validators:  []validator.String{jsonObjectValidator{}}},
 			"registry_id": schema.StringAttribute{Optional: true, Description: "Private registry login used to pull the image.",
 				Validators: []validator.String{stringvalidator.LengthBetween(1, 64)}},
@@ -331,6 +331,10 @@ func normConstraints(raw string) map[string]any {
 		if l, isList := v.([]any); v == nil || v == false || (isList && len(l) == 0) {
 			delete(m, k)
 		}
+	}
+	// A deprecated hosting name (`datacenter`) and its tier (`enhanced`) are the same need.
+	if h, ok := m["hosting"].(string); ok {
+		m["hosting"] = hostingTier(h)
 	}
 	return m
 }

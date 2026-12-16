@@ -70,8 +70,8 @@ func (r *serverResource) Metadata(_ context.Context, req resource.MetadataReques
 func constraintsSchemaAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"region":                  schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("na", "eu", "ap", "other")}},
-		"hosting":                 schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("datacenter", "independent")}},
-		"reliability":             schema.StringAttribute{Optional: true},
+		"hosting":                 schema.StringAttribute{Optional: true, Description: "Infrastructure tier: `enhanced` or `standard`.", Validators: []validator.String{hostingValidator{}}},
+		"reliability":             schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("high")}},
 		"min_cpu_cores":           schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 512)}},
 		"min_ram_gb":              schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 4096)}},
 		"min_down_mbps":           schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 100000)}},
@@ -538,6 +538,7 @@ func applyRequested(m *serverModel, req *client.RequestedSettings) {
 		if req.Constraints == nil || *req.Constraints == (client.Constraints{}) {
 			m.Constraints = types.ObjectNull(constraintsAttrTypes)
 		} else {
+			keepHostingAlias(m.Constraints, req.Constraints)
 			m.Constraints = constraintsToObject(req.Constraints)
 		}
 		if len(req.FallbackPlanIDs) == 0 {

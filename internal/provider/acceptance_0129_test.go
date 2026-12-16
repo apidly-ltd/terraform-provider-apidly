@@ -5,6 +5,7 @@ package provider
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -71,6 +72,65 @@ resource "apidly_endpoint" "e" {
 			{Config: cfg("auto_rollback = false\n  rate_limit_per_minute = 1200")},
 			{ResourceName: "apidly_endpoint.e", ImportState: true, ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{"env", "model", "hf_token_secret", "timeouts", "max_hourly_usd"}},
+		},
+	})
+}
+
+func TestAccEndpointWarmupCheck(t *testing.T) {
+	f := tfFake(t)
+	cfg := func(extra string) string {
+		return providerBlock(f) + fmt.Sprintf(`
+resource "apidly_endpoint" "e" {
+  name        = "chat"
+  plan_id     = "plan_small"
+  template_id = "tpl_pytorch"
+  disk_gb     = 60
+  max_workers = 2
+  %s
+}
+`, extra)
+	}
+	var id string
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg("warmup_check = {}"), ExpectError: regexp.MustCompile(`(?s)warmup_check.*min_perf_ratio`)},
+			{Config: cfg("warmup_check = { max_first_response_ms = 20 }"), ExpectError: regexp.MustCompile(`(?s)between 50\s+and\s+3000`)},
+			{Config: cfg("warmup_check = { min_perf_ratio = 0.8 }"), Check: resource.ComposeTestCheckFunc(
+				saveID("apidly_endpoint.e", &id),
+				resource.TestCheckResourceAttr("apidly_endpoint.e", "warmup_check.min_perf_ratio", "0.8"),
+				resource.TestCheckNoResourceAttr("apidly_endpoint.e", "warmup_check.max_first_response_ms"),
+			)},
+			{Config: cfg("warmup_check = { min_perf_ratio = 0.8 }"), PlanOnly: true},
+			// Changed in place, never replaced.
+			{Config: cfg("warmup_check = { min_perf_ratio = 0.5, max_first_response_ms = 800 }"),
+				ConfigPlanChecks: expectAction("apidly_endpoint.e", plancheck.ResourceActionUpdate),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("apidly_endpoint.e", "warmup_check.min_perf_ratio", "0.5"),
+					resource.TestCheckResourceAttr("apidly_endpoint.e", "warmup_check.max_first_response_ms", "800"),
+				)},
+			// Changed in the console: the next apply puts it back.
+			{PreConfig: func() {
+				f.EditEndpoint(id, func(e *client.Endpoint) { e.WarmupCheck = nil })
+			}, Config: cfg("warmup_check = { min_perf_ratio = 0.5, max_first_response_ms = 800 }"),
+				ConfigPlanChecks: expectAction("apidly_endpoint.e", plancheck.ResourceActionUpdate),
+				Check: fakeCheck(func() error {
+					if e, _ := f.Endpoint(id); e.WarmupCheck == nil || e.WarmupCheck.MaxFirstResponseMs == nil || *e.WarmupCheck.MaxFirstResponseMs != 800 {
+						return fmt.Errorf("drift not corrected: %+v", e.WarmupCheck)
+					}
+					return nil
+				})},
+			// Removing the block turns the check off.
+			{Config: cfg(""), ConfigPlanChecks: expectAction("apidly_endpoint.e", plancheck.ResourceActionUpdate),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckNoResourceAttr("apidly_endpoint.e", "warmup_check"),
+					fakeCheck(func() error {
+						if e, _ := f.Endpoint(id); e.WarmupCheck != nil {
+							return fmt.Errorf("check not cleared: %+v", e.WarmupCheck)
+						}
+						return nil
+					}),
+				)},
 		},
 	})
 }

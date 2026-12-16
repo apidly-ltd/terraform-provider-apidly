@@ -40,7 +40,7 @@ data "apidly_plans" "fast_network" {
 - `cpu_family` (String) Some host of the plan has a CPU of this family.
 - `direct_ports` (Boolean) true: some host of the plan has direct port access.
 - `gpu` (String)
-- `hosting` (String) Filter by infrastructure tier.
+- `hosting` (String) Filter by infrastructure tier: `enhanced`, `standard` or `any`.
 - `limit` (Number) Stop after this many plans (default: all pages).
 - `max_gpus` (Number)
 - `max_interruptible_price_usd` (String) Most to pay per hour for the interruptible price, USD; a plan with no interruptible price never matches.

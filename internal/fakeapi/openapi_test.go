@@ -12,7 +12,7 @@ func TestCheckOpenAPICatchesDrift(t *testing.T) {
 		t.Skip("OpenAPI snapshot not found")
 	}
 	recs := []Recorded{
-		{Method: "GET", Path: "/volumes/vol_1", Status: 200, Response: []byte(`{"volume":{"id":"vol_1","name":"x","sizeGb":"ten","status":"available","hourlyPriceMicros":"1.5"}}`)},
+		{Method: "GET", Path: "/volumes/vol_1", Status: 200, Response: []byte(`{"volume":{"id":"vol_1","name":"x","sizeGb":"ten","status":"available","instanceId":null,"region":null,"regionCode":null,"planId":null,"hourlyPriceMicros":"1.5","hourlyPriceUsd":"0.000000","scheduledDeletionAt":null,"outage":null,"lastOutage":null,"attachable":true,"legacy":false,"createdAt":"2026-01-01T00:00:00Z"}}`)},
 		{Method: "GET", Path: "/servers/srv_1", Status: 418, Response: []byte(`{}`)},
 		{Method: "GET", Path: "/no-such-thing", Status: 200},
 		{Method: "POST", Path: "/servers", Status: 429, Response: []byte(`{"error":{"code":"rate_limited","message":"Slow down.","requestId":"r"}}`)},

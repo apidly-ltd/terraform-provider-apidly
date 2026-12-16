@@ -87,7 +87,7 @@ Optional:
 
 - `cpu_family` (String)
 - `direct_ports` (Boolean)
-- `hosting` (String)
+- `hosting` (String) Infrastructure tier: `enhanced` or `standard`.
 - `min_cpu_cores` (Number)
 - `min_cuda_major` (Number)
 - `min_disk_bandwidth_mbps` (Number)

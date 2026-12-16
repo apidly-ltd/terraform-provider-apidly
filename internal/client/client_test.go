@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -24,6 +25,7 @@ func newClient(t *testing.T, f *fakeapi.Fake) (*client.Client, *[]time.Duration)
 	}
 	var sleeps []time.Duration
 	c.Sleep = func(_ context.Context, d time.Duration) error { sleeps = append(sleeps, d); return nil }
+	c.Jitter = func(time.Duration) time.Duration { return 0 }
 	return c, &sleeps
 }
 
@@ -258,6 +260,12 @@ func TestErrorDecoding(t *testing.T) {
 	if client.IsGone(err) || !client.IsFeatureUnavailable(err) {
 		t.Fatalf("feature_unavailable must never count as gone, got %v", err)
 	}
+	// A 404 with no error code is a proxy/CDN answer while the API is unreachable, not a deletion.
+	f.Script(&fakeapi.Scripted{Path: "/servers/*", Status: 404, Body: "<html>404 Not Found</html>"})
+	_, err = c.GetServer(context.Background(), "srv_missing")
+	if client.IsGone(err) {
+		t.Fatalf("a 404 with no API error code must not count as gone, got %v", err)
+	}
 }
 
 func TestUnknownPathAnswers500(t *testing.T) {
@@ -313,7 +321,7 @@ func TestMoney(t *testing.T) {
 
 func TestBaseURLRules(t *testing.T) {
 	ok := []string{"https://apidly.com", "http://127.0.0.1:8080", "http://localhost:3000", "http://[::1]:1"}
-	bad := []string{"http://apidly.com", "ftp://x", "not a url", "http://10.0.0.1"}
+	bad := []string{"http://apidly.com", "ftp://x", "not a url", "http://10.0.0.1", "https://apidly.com?x=1", "https://u:p@apidly.com", "https://apidly.com/#frag"}
 	for _, u := range ok {
 		if err := client.CheckBaseURL(u); err != nil {
 			t.Errorf("%s should be accepted: %v", u, err)
@@ -334,6 +342,31 @@ func TestBaseURLRules(t *testing.T) {
 	}
 }
 
+func TestRedirectsAreNotFollowed(t *testing.T) {
+	targetHit := 0
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		targetHit++
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"plans":[],"nextCursor":null}`))
+	}))
+	defer target.Close()
+	redir := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL+"/api/v1/plans", http.StatusFound)
+	}))
+	defer redir.Close()
+	c, err := client.New(client.Options{BaseURL: redir.URL, APIKey: "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Sleep = func(context.Context, time.Duration) error { return nil }
+	if _, err := c.ListPlans(context.Background(), nil, 0); err == nil {
+		t.Fatal("a redirect must surface as an error, not be followed")
+	}
+	if targetHit != 0 {
+		t.Fatalf("redirect target was hit %d times; the bearer key must not be re-sent to it", targetHit)
+	}
+}
+
 func TestInternalErrorIsRetriedOnReadsOnly(t *testing.T) {
 	f := fakeapi.New()
 	t.Cleanup(f.Close)
@@ -350,5 +383,60 @@ func TestInternalErrorIsRetriedOnReadsOnly(t *testing.T) {
 	_, _, err := c.CreateServer(context.Background(), client.CreateServerRequest{PlanID: "plan_small", TemplateID: "tpl_ubuntu", Label: "x", DiskGb: 20}, client.NewIdempotencyKey())
 	if e, ok := client.AsAPIError(err); !ok || e.Status != 500 || f.Count("POST", "/servers") != 1 {
 		t.Fatalf("want one 500 on POST, got %v after %d calls", err, f.Count("POST", "/servers"))
+	}
+}
+
+func TestJitterOnlyAddsToRetryAfterAndBackoff(t *testing.T) {
+	f := fakeapi.New()
+	t.Cleanup(f.Close)
+	f.Script(
+		&fakeapi.Scripted{Method: "GET", Path: "/plans", Status: 429, Code: "rate_limited", Header: map[string]string{"Retry-After": "7"}},
+		&fakeapi.Scripted{Method: "GET", Path: "/plans", Status: 502, Code: "bad_gateway"},
+	)
+	c, sleeps := newClient(t, f)
+	var asked []time.Duration
+	// The largest jitter allowed each time, so the bound is checked at its edge.
+	c.Jitter = func(max time.Duration) time.Duration {
+		asked = append(asked, max)
+		if max <= 0 {
+			return 0
+		}
+		return max - 1
+	}
+	if _, err := c.ListPlans(context.Background(), nil, 0); err != nil {
+		t.Fatal(err)
+	}
+	if len(*sleeps) != 2 || len(asked) != 2 {
+		t.Fatalf("want two jittered waits, got sleeps %v, jitter asked %v", *sleeps, asked)
+	}
+	// Retry-After 7s is the floor: jitter adds at most 250ms per attempt plus a tenth of the wait.
+	if s := (*sleeps)[0]; s < 7*time.Second || s >= 7*time.Second+250*time.Millisecond+700*time.Millisecond {
+		t.Fatalf("first wait %v must be 7s plus a bounded jitter", s)
+	}
+	// The second attempt's backoff (2s) grows by at most 500ms + 200ms.
+	if s := (*sleeps)[1]; s < 2*time.Second || s >= 2*time.Second+700*time.Millisecond {
+		t.Fatalf("second wait %v must be 2s plus a bounded jitter", s)
+	}
+}
+
+func TestRefusedKeyIsNotRetriedAndNamesCodeAndRequestID(t *testing.T) {
+	f := fakeapi.New()
+	t.Cleanup(f.Close)
+	c, sleeps := newClient(t, f)
+	bad, _ := client.New(client.Options{BaseURL: f.URL(), APIKey: "apc_test_revoked"})
+	bad.Sleep = c.Sleep
+	_, err := bad.ListSSHKeys(context.Background())
+	e, ok := client.AsAPIError(err)
+	if !ok || e.Status != 401 {
+		t.Fatalf("want 401, got %v", err)
+	}
+	if n := f.Count("GET", "/ssh-keys"); n != 1 || len(*sleeps) != 0 {
+		t.Fatalf("a 401 must be asked once and never waited on: %d calls, sleeps %v", n, *sleeps)
+	}
+	msg := err.Error()
+	for _, want := range []string{"code unauthenticated", "HTTP 401", "request id req_fake"} {
+		if !strings.Contains(msg, want) {
+			t.Fatalf("error %q must name %q", msg, want)
+		}
 	}
 }

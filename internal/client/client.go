@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	mrand "math/rand/v2"
 	"net"
 	"net/http"
 	"net/url"
@@ -48,6 +49,10 @@ type Client struct {
 
 	// Sleep waits between retries. Tests replace it so no test ever waits for real.
 	Sleep func(ctx context.Context, d time.Duration) error
+	// Jitter is the random extra wait, in [0, max), added to each pause between retries so that the parallel calls of
+	// one apply (or many runs refused at the same moment) do not all come back at once. It only ever adds: a server's
+	// Retry-After stays the floor. Tests replace it with one that returns 0 so waits are exact.
+	Jitter func(max time.Duration) time.Duration
 
 	mu       sync.Mutex
 	slowDown bool
@@ -77,7 +82,15 @@ func New(o Options) (*Client, error) {
 		if timeout <= 0 {
 			timeout = 60 * time.Second
 		}
-		hc = &http.Client{Timeout: timeout}
+		hc = &http.Client{
+			Timeout: timeout,
+			// The API never redirects a programmatic client. Refuse to follow a 3xx
+			// (from a proxy, a captive portal or a misconfigured host) so it surfaces
+			// as an error, and the bearer key is never re-sent to a redirect target.
+			CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		}
 	}
 	ua := o.UserAgent
 	if ua == "" {
@@ -89,6 +102,7 @@ func New(o Options) (*Client, error) {
 		userAgent: ua,
 		http:      hc,
 		Sleep:     sleepCtx,
+		Jitter:    randomJitter,
 	}, nil
 }
 
@@ -97,6 +111,9 @@ func CheckBaseURL(raw string) error {
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
 		return fmt.Errorf("api_url %q is not a valid URL", raw)
+	}
+	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return fmt.Errorf("api_url must be a plain base URL, without a query, fragment or user info, got %q", raw)
 	}
 	switch u.Scheme {
 	case "https":
@@ -122,6 +139,20 @@ func IsLoopbackHost(host string) bool {
 
 // BaseURL returns the full API base, including /api/v1.
 func (c *Client) BaseURL() string { return c.baseURL }
+
+// randomJitter returns a random duration in [0, max).
+func randomJitter(max time.Duration) time.Duration {
+	if max <= 0 {
+		return 0
+	}
+	return time.Duration(mrand.Int64N(int64(max)))
+}
+
+// jitterFor is the most jitter added to a pause of d on the given attempt: a quarter second per attempt plus a tenth
+// of the pause, capped at 5 seconds.
+func jitterFor(d time.Duration, attempt int) time.Duration {
+	return min(time.Duration(attempt)*250*time.Millisecond+d/10, 5*time.Second)
+}
 
 func sleepCtx(ctx context.Context, d time.Duration) error {
 	if d <= 0 {
@@ -214,18 +245,25 @@ func (c *Client) Do(ctx context.Context, r Request, out any) (int, error) {
 			return status, err
 		}
 		wait := time.Duration(attempt) * time.Second
+		left, hasDeadline := time.Duration(0), false
+		if dl, ok := ctx.Deadline(); ok {
+			left, hasDeadline = time.Until(dl), true
+		}
 		if retryAfter > 0 {
 			wait = retryAfter
-			left, hasDeadline := time.Duration(0), false
-			if dl, ok := ctx.Deadline(); ok {
-				left, hasDeadline = time.Until(dl), true
-			}
 			if wait > maxRetryAfter || (hasDeadline && wait >= left) {
 				if isAPI {
 					apiErr.Message = strings.TrimSpace(apiErr.Message + fmt.Sprintf(" (The API asked to wait %s before trying again, longer than this operation can wait; run it again later, or raise the resource's timeouts.)", wait.Round(time.Second)))
 				}
 				return status, err
 			}
+		}
+		if c.Jitter != nil {
+			extra := jitterFor(wait, attempt)
+			if hasDeadline && wait+extra >= left {
+				extra = 0
+			}
+			wait += c.Jitter(extra)
 		}
 		if serr := c.Sleep(ctx, wait); serr != nil {
 			return status, lastErr

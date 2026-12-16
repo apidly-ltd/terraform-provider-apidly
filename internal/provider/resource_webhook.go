@@ -69,11 +69,11 @@ func (r *webhookResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{Computed: true, PlanModifiers: keep, Description: "Endpoint id."},
 			"url": schema.StringAttribute{Required: true, Description: "Address that receives the events (1 to 2048 characters). Changes in place. " +
-				"For `slack`, `discord` and `teams` it must be that app's incoming-webhook address, which contains a secret token: pass it from a sensitive variable.",
+				"For `slack`, `discord`, `teams` and `gchat` it must be that app's incoming-webhook address, which contains a secret token: pass it from a sensitive variable.",
 				Validators: []validator.String{stringvalidator.LengthBetween(1, 2048)}},
 			"format": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("json"),
-				Description: "`json` (default): the signed JSON envelope. `slack`, `discord` or `teams`: a short chat message with no signature. Changes in place.",
-				Validators:  []validator.String{stringvalidator.OneOf("json", "slack", "discord", "teams")}},
+				Description: "`json` (default): the signed JSON envelope. `slack`, `discord`, `teams` or `gchat`: a short chat message with no signature. Changes in place.",
+				Validators:  []validator.String{stringvalidator.OneOf("json", "slack", "discord", "teams", "gchat")}},
 			"description": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(""),
 				Description: "Free text, up to 120 characters. Changes in place.",
 				Validators:  []validator.String{stringvalidator.LengthAtMost(120)}},

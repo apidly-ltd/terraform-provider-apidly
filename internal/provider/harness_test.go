@@ -45,6 +45,7 @@ func TestMain(m *testing.M) {
 			sleepMu.Unlock()
 			return nil
 		}
+		c.Jitter = func(time.Duration) time.Duration { return 0 }
 	}
 	os.Exit(m.Run())
 }

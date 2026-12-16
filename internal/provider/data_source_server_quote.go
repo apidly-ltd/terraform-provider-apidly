@@ -66,8 +66,8 @@ var blockerAttrTypes = map[string]attr.Type{"code": types.StringType, "message":
 func dataConstraintsAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"region":                  schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("na", "eu", "ap", "other")}},
-		"hosting":                 schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("datacenter", "independent")}},
-		"reliability":             schema.StringAttribute{Optional: true},
+		"hosting":                 schema.StringAttribute{Optional: true, Description: "Infrastructure tier: `enhanced` or `standard`.", Validators: []validator.String{hostingValidator{}}},
+		"reliability":             schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("high")}},
 		"min_cpu_cores":           schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 512)}},
 		"min_ram_gb":              schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 4096)}},
 		"min_down_mbps":           schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(1, 100000)}},

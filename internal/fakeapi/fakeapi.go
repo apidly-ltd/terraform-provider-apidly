@@ -447,7 +447,7 @@ func (f *Fake) route(w http.ResponseWriter, r *http.Request, p string, body map[
 	case seg[0] == "plans" && len(seg) == 1 && m == http.MethodGet:
 		plans := make([]any, 0, len(f.plans))
 		for _, pl := range f.filterPlans(r.URL.Query()) {
-			plans = append(plans, pl)
+			plans = append(plans, planOut(pl))
 		}
 		f.page(w, r, "plans", plans)
 	case seg[0] == "gpus" && len(seg) == 1 && m == http.MethodGet:
@@ -642,6 +642,14 @@ func templateOut(t client.Template) map[string]any {
 	if m["env"] == nil {
 		m["env"] = map[string]any{}
 	}
+	// Required contract fields the Template struct does not model, or drops when
+	// zero; set only when absent so a seeded value is kept.
+	setDefault(m, "kind", "container")
+	setDefault(m, "sort", 0)
+	setDefault(m, "revision", int64(1))
+	setDefault(m, "createdAt", now())
+	setDefault(m, "secretEnvKeys", []string{})
+	setNull(m, "firstBootMinutes")
 	return m
 }
 

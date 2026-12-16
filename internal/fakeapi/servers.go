@@ -154,7 +154,7 @@ func (f *Fake) createServer(w http.ResponseWriter, body map[string]any) {
 	f.approve(d)
 	var server any
 	if st, ok := f.servers[derefStr(d.dep.ServerID)]; ok {
-		server = st.server
+		server = serverOut(st.server)
 	}
 	writeJSON(w, 201, map[string]any{"deployment": f.depOut(d), "server": server, "automation": automationOut(autom, hasAutom)})
 }
@@ -288,7 +288,7 @@ func (f *Fake) serverItem(w http.ResponseWriter, m string, seg []string, body ma
 		if s.pollsLeft <= 0 && s.server.Status != s.target {
 			f.settle(s)
 		}
-		out := toMap(s.server)
+		out := serverOut(s.server)
 		out["requested"] = nil
 		if d, ok := f.deployments[derefStr(s.server.DeploymentID)]; ok {
 			out["requested"] = f.requestedOut(d)
@@ -325,7 +325,7 @@ func (f *Fake) serverItem(w http.ResponseWriter, m string, seg []string, body ma
 		if v, ok := body["keepOnStartError"].(bool); ok {
 			s.server.KeepOnStartError = v
 		}
-		writeJSON(w, 200, map[string]any{"server": s.server})
+		writeJSON(w, 200, map[string]any{"server": serverOut(s.server)})
 	case len(seg) == 2 && m == http.MethodDelete:
 		if s.server.Status == "destroyed" {
 			writeErr(w, 409, "invalid_state", "The server is already destroyed.")
@@ -336,7 +336,7 @@ func (f *Fake) serverItem(w http.ResponseWriter, m string, seg []string, body ma
 			return
 		}
 		f.destroy(s)
-		writeJSON(w, 200, map[string]any{"server": s.server})
+		writeJSON(w, 200, map[string]any{"server": serverOut(s.server)})
 	case len(seg) == 3 && seg[2] == "automation" && m == http.MethodGet:
 		writeJSON(w, 200, map[string]any{"rules": rulesOut(s.automation), "nextStopAt": nil, "nextStartAt": nil})
 	case len(seg) == 3 && seg[2] == "automation" && m == http.MethodPut:
@@ -430,7 +430,7 @@ func (f *Fake) serverAction(w http.ResponseWriter, action string, s *serverState
 	if s.pollsLeft <= 0 {
 		f.settle(s)
 	}
-	writeJSON(w, 200, map[string]any{"server": s.server})
+	writeJSON(w, 200, map[string]any{"server": serverOut(s.server)})
 }
 
 func (f *Fake) deploymentsRoute(w http.ResponseWriter, m string, seg []string) {
@@ -596,6 +596,49 @@ func toMap(v any) map[string]any {
 	return m
 }
 
+// setNull adds each key as JSON null when the stub left it out, so a
+// nullable-but-required contract field is still present (CheckOpenAPI wants the
+// key there, null is fine). The provider does not model these fields.
+func setNull(m map[string]any, keys ...string) {
+	for _, k := range keys {
+		if _, ok := m[k]; !ok {
+			m[k] = nil
+		}
+	}
+}
+
+// setDefault adds a key with a value only when the stub left it out, so a real
+// value the struct already serialized is never overwritten.
+func setDefault(m map[string]any, k string, v any) {
+	if _, ok := m[k]; !ok {
+		m[k] = v
+	}
+}
+
+// serverOut serializes a server with the contract's required fields the provider
+// does not model: operational state the fake never produces (nullable) and the
+// per-GB transfer prices.
+func serverOut(s client.Server) map[string]any {
+	m := toMap(s)
+	setNull(m, "destroyedAt", "hardware", "lastOutage", "launchAttempt", "outage", "setupState", "startProgress", "suspendedReason")
+	setDefault(m, "transferPriceMicrosPerGb", "0")
+	setDefault(m, "transferPriceUsdPerGb", "0.000000")
+	return m
+}
+
+// planOut serializes a plan with the required fields the provider does not read
+// (monthly/interruptible pricing extras, featured/sort ordering, variants, fx).
+func planOut(p client.Plan) map[string]any {
+	m := toMap(p)
+	setNull(m, "earliestEndAt", "endsSoon", "fx", "monthlyPriceMicros", "monthlyPriceUsd", "priceSyncedAt")
+	setDefault(m, "featured", false)
+	setDefault(m, "sort", 0)
+	setDefault(m, "transferPriceMicrosPerGb", "0")
+	setDefault(m, "transferPriceUsdPerGb", "0.000000")
+	setDefault(m, "variants", []any{})
+	return m
+}
+
 func emptyIfNull(m map[string]any, keys ...string) {
 	for _, k := range keys {
 		if m[k] == nil {
@@ -631,6 +674,24 @@ func (f *Fake) depOut(d *deploymentState) map[string]any {
 	emptyIfNull(m, "sshKeyIds", "envKeys")
 	m["createdAt"] = now()
 	m["requested"] = f.requestedOut(d)
+	// Required contract fields the Deployment struct does not model; disk and
+	// fallbacks come from the request when it has them.
+	disk := int64(0)
+	fb := []string{}
+	if d.dep.Requested != nil {
+		disk = d.dep.Requested.DiskGb
+		if d.dep.Requested.FallbackPlanIDs != nil {
+			fb = d.dep.Requested.FallbackPlanIDs
+		}
+	}
+	setNull(m, "decidedAt")
+	setDefault(m, "diskGb", disk)
+	setDefault(m, "tags", []string{})
+	setDefault(m, "fallbackPlanIds", fb)
+	setDefault(m, "hourlyPriceMicros", "0")
+	setDefault(m, "hourlyPriceUsd", "0.000000")
+	setDefault(m, "storageHourlyMicros", "0")
+	setDefault(m, "storageHourlyUsd", "0.000000")
 	return m
 }
 
@@ -647,7 +708,7 @@ func automationOut(rules map[string]any, sent bool) any {
 
 func rulesOut(r client.AutomationRules) map[string]any {
 	m := toMap(r)
-	for _, k := range []string{"maxRuntimeHours", "idle", "destroyAt", "stopAt", "spendCapCents", "schedule", "lastFired"} {
+	for _, k := range []string{"maxRuntimeHours", "idle", "destroyAt", "stopAt", "spendCapCents", "spendCapMicros", "spendCapUsd", "schedule", "lastFired"} {
 		if _, ok := m[k]; !ok {
 			m[k] = nil
 		}
@@ -805,6 +866,7 @@ func (f *Fake) quoteServer(w http.ResponseWriter, body map[string]any) {
 		"storageHourlyMicros": str(storage), "storageHourlyUsd": microsUSD(str(storage)),
 		"totalHourlyMicros": str(sum), "totalHourlyUsd": microsUSD(str(sum)),
 		"consentHourlyMicros": consent, "consentHourlyUsd": consentUsd,
+		"transferPriceMicrosPerGb": "0", "transferPriceUsdPerGb": "0.000000",
 		"blockers": blockers,
 	}
 	if !f.QuoteWithoutBilling {

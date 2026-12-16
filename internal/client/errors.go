@@ -83,10 +83,12 @@ func AsAPIError(err error) (*APIError, bool) {
 }
 
 // IsGone reports a 404 that means the object does not exist. A 404 `feature_unavailable` is never "gone": the
-// object may still exist (and cost money) while a platform switch is off.
+// object may still exist (and cost money) while a platform switch is off. A 404 with no error code is not "gone"
+// either: that is an HTML answer from a proxy or CDN while the API is unreachable, not the API saying the object
+// is deleted — treating it as gone would destroy and recreate a server that still exists.
 func IsGone(err error) bool {
 	e, ok := AsAPIError(err)
-	return ok && e.Status == http.StatusNotFound && e.Code != "feature_unavailable"
+	return ok && e.Status == http.StatusNotFound && e.Code != "" && e.Code != "feature_unavailable"
 }
 
 // IsFeatureUnavailable reports 404 `feature_unavailable`.

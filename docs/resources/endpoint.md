@@ -78,6 +78,7 @@ output "openai_base_url" {
 - `template_id` (String) Template of the workers. Changes in place (workers are replaced one by one).
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 - `warm_percent` (Number)
+- `warmup_check` (Attributes) Check before traffic: a new worker takes requests only after it passes; a worker that fails is replaced. Set one or both limits. Left out (or removed): off. Changes in place. (see [below for nested schema](#nestedatt--warmup_check))
 
 ### Read-Only
 
@@ -100,7 +101,7 @@ Optional:
 
 - `cpu_family` (String)
 - `direct_ports` (Boolean)
-- `hosting` (String)
+- `hosting` (String) Infrastructure tier: `enhanced` or `standard`.
 - `min_cpu_cores` (Number)
 - `min_cuda_major` (Number)
 - `min_disk_bandwidth_mbps` (Number)
@@ -133,6 +134,15 @@ Optional:
 - `create` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
 - `delete` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
 - `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--warmup_check"></a>
+### Nested Schema for `warmup_check`
+
+Optional:
+
+- `max_first_response_ms` (Number) The worker's first successful health answer must arrive within this many milliseconds (50 to 3000).
+- `min_perf_ratio` (Number) The benchmark score the worker reports must reach this share (0.1 to 1) of the average learned for its GPU plan.
 
 ## Import
 

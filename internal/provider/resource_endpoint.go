@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -80,6 +81,7 @@ type endpointModel struct {
 	ResumeAtNewMonth    types.Bool     `tfsdk:"resume_at_new_month"`
 	ReleaseStoppedAtCap types.Bool     `tfsdk:"release_stopped_at_cap"`
 	ModelCache          types.Object   `tfsdk:"model_cache"`
+	WarmupCheck         types.Object   `tfsdk:"warmup_check"`
 	State               types.String   `tfsdk:"state"`
 	PausedReason        types.String   `tfsdk:"paused_reason"`
 	URL                 types.String   `tfsdk:"url"`
@@ -96,6 +98,7 @@ type endpointModel struct {
 }
 
 var modelCacheAttrTypes = map[string]attr.Type{"enabled": types.BoolType, "size_gb": types.Int64Type}
+var warmupCheckAttrTypes = map[string]attr.Type{"min_perf_ratio": types.Float64Type, "max_first_response_ms": types.Int64Type}
 
 // intFields lists the scaling integers: Terraform name, API name, range.
 var endpointIntFields = []struct {
@@ -182,6 +185,16 @@ func (r *endpointResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				"enabled": schema.BoolAttribute{Required: true},
 				"size_gb": schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.Between(10, 1000)}},
 			}},
+		"warmup_check": schema.SingleNestedAttribute{Optional: true,
+			Description: "Check before traffic: a new worker takes requests only after it passes; a worker that fails is replaced. " +
+				"Set one or both limits. Left out (or removed): off. Changes in place.",
+			Attributes: map[string]schema.Attribute{
+				"min_perf_ratio": schema.Float64Attribute{Optional: true, Description: "The benchmark score the worker reports must reach this share (0.1 to 1) of the average learned for its GPU plan.",
+					Validators: []validator.Float64{float64validator.Between(0.1, 1),
+						float64validator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("max_first_response_ms"))}},
+				"max_first_response_ms": schema.Int64Attribute{Optional: true, Description: "The worker's first successful health answer must arrive within this many milliseconds (50 to 3000).",
+					Validators: []validator.Int64{int64validator.Between(50, 3000)}},
+			}},
 		"state": schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: useState,
 			Description: "active, paused or stopped. Left out, Terraform never pauses or resumes the endpoint. The platform pauses an endpoint itself when the balance runs low " +
 				"or workers keep failing; with state = \"active\" the next apply resumes it, and it is paused again if the cause is still there.",
@@ -266,6 +279,25 @@ func modelCacheBody(ctx context.Context, o types.Object, diags *diag.Diagnostics
 	}
 	diags.Append(o.As(ctx, &m, basetypes.ObjectAsOptions{})...)
 	return client.ModelCache{Enabled: m.Enabled.ValueBool(), SizeGb: int64Ptr(m.SizeGb)}
+}
+
+func warmupCheckBody(ctx context.Context, o types.Object, diags *diag.Diagnostics) any {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var m struct {
+		MinPerfRatio       types.Float64 `tfsdk:"min_perf_ratio"`
+		MaxFirstResponseMs types.Int64   `tfsdk:"max_first_response_ms"`
+	}
+	diags.Append(o.As(ctx, &m, basetypes.ObjectAsOptions{})...)
+	body := map[string]any{"minPerfRatio": nil, "maxFirstResponseMs": nil}
+	if !m.MinPerfRatio.IsNull() {
+		body["minPerfRatio"] = m.MinPerfRatio.ValueFloat64()
+	}
+	if !m.MaxFirstResponseMs.IsNull() {
+		body["maxFirstResponseMs"] = m.MaxFirstResponseMs.ValueInt64()
+	}
+	return body
 }
 
 // spendJSON converts a dollar string to a JSON number without a float.
@@ -389,6 +421,9 @@ func (r *endpointResource) createBody(ctx context.Context, plan endpointModel, d
 	if !plan.ModelCache.IsNull() && !plan.ModelCache.IsUnknown() {
 		body["modelCache"] = modelCacheBody(ctx, plan.ModelCache, diags)
 	}
+	if !plan.WarmupCheck.IsNull() && !plan.WarmupCheck.IsUnknown() {
+		body["warmupCheck"] = warmupCheckBody(ctx, plan.WarmupCheck, diags)
+	}
 	if !plan.AutoRollback.IsNull() && !plan.AutoRollback.IsUnknown() {
 		body["autoRollback"] = plan.AutoRollback.ValueBool()
 	}
@@ -482,6 +517,7 @@ func fillEndpoint(m *endpointModel, d *client.EndpointDetail) {
 	if empty {
 		m.Constraints = types.ObjectNull(constraintsAttrTypes)
 	} else {
+		keepHostingAlias(m.Constraints, e.Constraints)
 		m.Constraints = constraintsToObject(e.Constraints)
 	}
 
@@ -495,6 +531,19 @@ func fillEndpoint(m *endpointModel, d *client.EndpointDetail) {
 			size = types.Int64Value(*e.ModelCache.SizeGb)
 		}
 		m.ModelCache = types.ObjectValueMust(modelCacheAttrTypes, map[string]attr.Value{"enabled": types.BoolValue(true), "size_gb": size})
+	}
+
+	if e.WarmupCheck == nil {
+		m.WarmupCheck = types.ObjectNull(warmupCheckAttrTypes)
+	} else {
+		ratio, ms := types.Float64Null(), types.Int64Null()
+		if e.WarmupCheck.MinPerfRatio != nil {
+			ratio = types.Float64Value(*e.WarmupCheck.MinPerfRatio)
+		}
+		if e.WarmupCheck.MaxFirstResponseMs != nil {
+			ms = types.Int64Value(*e.WarmupCheck.MaxFirstResponseMs)
+		}
+		m.WarmupCheck = types.ObjectValueMust(warmupCheckAttrTypes, map[string]attr.Value{"min_perf_ratio": ratio, "max_first_response_ms": ms})
 	}
 
 	m.State = types.StringValue(e.Status)
@@ -710,6 +759,9 @@ func (r *endpointResource) Update(ctx context.Context, req resource.UpdateReques
 	}
 	if !plan.ModelCache.Equal(state.ModelCache) {
 		patch["modelCache"] = modelCacheBody(ctx, plan.ModelCache, &resp.Diagnostics)
+	}
+	if !plan.WarmupCheck.Equal(state.WarmupCheck) {
+		patch["warmupCheck"] = warmupCheckBody(ctx, plan.WarmupCheck, &resp.Diagnostics) // null: off
 	}
 	if !plan.AutoRollback.IsUnknown() && !plan.AutoRollback.IsNull() && !plan.AutoRollback.Equal(state.AutoRollback) {
 		patch["autoRollback"] = plan.AutoRollback.ValueBool()

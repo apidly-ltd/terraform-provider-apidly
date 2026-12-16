@@ -19,7 +19,7 @@ resource "apidly_template" "trainer" {
   start_script     = "pip install -r /workspace/requirements.txt"
   default_disk_gb  = 100
   min_vram_gb      = 24
-  constraints_json = jsonencode({ minRamGb = 32, hosting = "datacenter" })
+  constraints_json = jsonencode({ minRamGb = 32, hosting = "enhanced" })
 
   # How the platform reaches the model API in the container (api: http or openai).
   inference = { api = "openai", health_path = "/health", port = 8000 }

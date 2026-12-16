@@ -5,6 +5,7 @@ Release notes for every published build are also on https://apidly.com/changelog
 
 ## [Unreleased]
 
+- Neutral hosting tiers: `hosting` is now `enhanced` or `standard`. The previous values are still accepted and show no change in a plan. New `warmup_check` block on `apidly_endpoint`; `gchat` webhook format. OpenAPI test snapshot refreshed.
 - New resource `apidly_api_key`: API keys with a monthly spending limit, changed in place; the secret is kept in the state.
 - New data source `apidly_budget_status`: this month's spend against the budget, for `check` blocks and preconditions.
 - Security: docs-generator dependency goldmark updated to 1.7.17 (fixes GO-2026-5320, a documentation-tooling dependency that is not part of the shipped provider).

@@ -33,13 +33,13 @@ output "webhook_signing_secret" {
 ### Required
 
 - `events` (Set of String) Event types to receive, 1 to 46, for example `server.running` or `balance.low`. Changes in place.
-- `url` (String) Address that receives the events (1 to 2048 characters). Changes in place. For `slack`, `discord` and `teams` it must be that app's incoming-webhook address, which contains a secret token: pass it from a sensitive variable.
+- `url` (String) Address that receives the events (1 to 2048 characters). Changes in place. For `slack`, `discord`, `teams` and `gchat` it must be that app's incoming-webhook address, which contains a secret token: pass it from a sensitive variable.
 
 ### Optional
 
 - `active` (Boolean) Whether events are sent. The platform switches an endpoint off after repeated failed deliveries (see `disabled_reason`); the next plan then shows `active` changing back to true, and applying it switches the endpoint on again. Changes in place.
 - `description` (String) Free text, up to 120 characters. Changes in place.
-- `format` (String) `json` (default): the signed JSON envelope. `slack`, `discord` or `teams`: a short chat message with no signature. Changes in place.
+- `format` (String) `json` (default): the signed JSON envelope. `slack`, `discord`, `teams` or `gchat`: a short chat message with no signature. Changes in place.
 
 ### Read-Only
 

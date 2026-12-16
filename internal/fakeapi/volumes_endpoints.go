@@ -11,6 +11,25 @@ import (
 
 func volumeHourly(sizeGb int64) string { return strconv.FormatInt(sizeGb*200, 10) }
 
+// volumeOut serializes a volume with the contract's required fields the Volume
+// struct does not model: outage state (nullable) and the legacy flag.
+func volumeOut(v *client.Volume) map[string]any {
+	m := toMap(v)
+	setNull(m, "outage", "lastOutage")
+	setDefault(m, "legacy", false)
+	return m
+}
+
+// endpointOut serializes an endpoint with the required fields the Endpoint struct
+// does not model: paused/last-request timestamps and spend cap (nullable), the
+// rollout block (nullable) and the per-plan performance map (empty object).
+func endpointOut(e client.Endpoint) map[string]any {
+	m := toMap(e)
+	setNull(m, "lastRequestAt", "monthlySpendCapMicros", "pausedAt", "rollout")
+	setDefault(m, "perfByPlan", map[string]any{})
+	return m
+}
+
 func (f *Fake) volumesRoute(w http.ResponseWriter, r *http.Request, m string, seg []string, body map[string]any) {
 	switch {
 	case len(seg) == 2 && (seg[1] == "options" || seg[1] == "offers") && m == http.MethodGet:
@@ -56,7 +75,7 @@ func (f *Fake) volumesRoute(w http.ResponseWriter, r *http.Request, m string, se
 		v := &client.Volume{ID: f.nextID("vol"), Name: name, SizeGb: size, Status: "available", Region: strp("Testland"), RegionCode: strp("TL"),
 			PlanID: &planID, HourlyPriceMicros: volumeHourly(size), HourlyPriceUsd: microsUSD(volumeHourly(size)), Attachable: true, CreatedAt: now()}
 		f.volumes[v.ID] = v
-		writeJSON(w, 201, map[string]any{"volume": v})
+		writeJSON(w, 201, map[string]any{"volume": volumeOut(v)})
 	case len(seg) == 2:
 		f.tickRelease(seg[1])
 		v, ok := f.volumes[seg[1]]
@@ -66,12 +85,12 @@ func (f *Fake) volumesRoute(w http.ResponseWriter, r *http.Request, m string, se
 		}
 		switch m {
 		case http.MethodGet:
-			writeJSON(w, 200, map[string]any{"volume": v})
+			writeJSON(w, 200, map[string]any{"volume": volumeOut(v)})
 		case http.MethodPatch:
 			if name, _ := body["name"].(string); name != "" {
 				v.Name = name
 			}
-			writeJSON(w, 200, map[string]any{"volume": v})
+			writeJSON(w, 200, map[string]any{"volume": volumeOut(v)})
 		case http.MethodDelete:
 			if r.URL.Query().Get("confirm") != v.Name {
 				writeErr(w, 400, "confirmation_mismatch", "Type the volume name to confirm.")
@@ -162,14 +181,14 @@ func (f *Fake) endpointsRoute(w http.ResponseWriter, r *http.Request, m string, 
 			if e.deleted {
 				e.deletePolls--
 			}
-			writeJSON(w, 200, map[string]any{"endpoint": e.ep, "workerHourlyMicros": "350000", "workerHourlyUsd": "0.350000",
+			writeJSON(w, 200, map[string]any{"endpoint": endpointOut(e.ep), "workerHourlyMicros": "350000", "workerHourlyUsd": "0.350000",
 				"directMode": false, "workers": []any{}, "groups": []any{}, "events": []any{}, "spendCap": nil})
 		case len(seg) == 2 && m == http.MethodPatch:
 			if !checkEndpointBody(w, body, endpointBodyPatch) {
 				return
 			}
 			applyEndpoint(&e.ep, body)
-			writeJSON(w, 200, map[string]any{"endpoint": e.ep})
+			writeJSON(w, 200, map[string]any{"endpoint": endpointOut(e.ep)})
 		case len(seg) == 2 && m == http.MethodDelete:
 			e.deleted = true
 			e.deletePolls = 1
@@ -188,7 +207,7 @@ func (f *Fake) endpointsRoute(w http.ResponseWriter, r *http.Request, m string, 
 				writeErr(w, 500, "fake_unknown_path", "fakeapi: unknown endpoint action")
 				return
 			}
-			writeJSON(w, 200, map[string]any{"endpoint": e.ep})
+			writeJSON(w, 200, map[string]any{"endpoint": endpointOut(e.ep)})
 		default:
 			writeErr(w, 500, "fake_unknown_path", "fakeapi: unknown endpoint call")
 		}
@@ -222,7 +241,7 @@ func (f *Fake) createEndpoint(w http.ResponseWriter, body map[string]any) {
 	}
 	applyEndpoint(&e, body)
 	f.endpoints[id] = &endpointState{ep: e}
-	writeJSON(w, 201, map[string]any{"endpoint": e, "monthlySpendCapFromDefault": false})
+	writeJSON(w, 201, map[string]any{"endpoint": endpointOut(e), "monthlySpendCapFromDefault": false})
 }
 
 func applyEndpoint(e *client.Endpoint, body map[string]any) {
@@ -330,6 +349,15 @@ func applyEndpoint(e *client.Endpoint, body map[string]any) {
 				_ = json.Unmarshal(raw, &c)
 				e.Constraints = &c
 			}
+		case "warmupCheck":
+			if v == nil {
+				e.WarmupCheck = nil
+			} else {
+				raw, _ := json.Marshal(v)
+				var w client.WarmupCheck
+				_ = json.Unmarshal(raw, &w)
+				e.WarmupCheck = &w
+			}
 		case "modelCache":
 			raw, _ := json.Marshal(v)
 			var mc client.ModelCache
@@ -375,7 +403,7 @@ var endpointModelKeys = map[string]bool{"model": true, "name": true, "hfTokenSec
 var endpointPatchKeys = map[string]bool{"name": true, "healthPath": true, "minWorkers": true, "maxWorkers": true, "idleSeconds": true,
 	"targetConcurrency": true, "startupSeconds": true, "coldStartNote": true, "maxHourlySpendUsd": true, "minWarmWorkers": true,
 	"warmPercent": true, "maxQueueSeconds": true, "targetQueueSeconds": true, "fallbackPlanIds": true, "jobMode": true,
-	"jobTimeoutSeconds": true, "rolloutMaxSurge": true, "autoRollback": true, "rateLimitPerMinute": true, "templateId": true, "monthlySpendCapUsd": true, "resumeAtNewMonth": true,
+	"jobTimeoutSeconds": true, "rolloutMaxSurge": true, "autoRollback": true, "rateLimitPerMinute": true, "warmupCheck": true, "templateId": true, "monthlySpendCapUsd": true, "resumeAtNewMonth": true,
 	"releaseStoppedAtCap": true,
 	"diskGb":              true, "env": true, "envKeep": true, "modelCache": true, "constraints": true}
 

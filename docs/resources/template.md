@@ -34,7 +34,7 @@ resource "apidly_template" "trainer" {
   start_script     = "pip install -r /workspace/requirements.txt"
   default_disk_gb  = 100
   min_vram_gb      = 24
-  constraints_json = jsonencode({ minRamGb = 32, hosting = "datacenter" })
+  constraints_json = jsonencode({ minRamGb = 32, hosting = "enhanced" })
 
   # How the platform reaches the model API in the container (api: http or openai).
   inference = { api = "openai", health_path = "/health", port = 8000 }
@@ -61,7 +61,7 @@ variable "wandb_api_key" {
 
 - `app_port` (Number) Port of the web app opened from the console (launch mode `app`).
 - `args` (String) Container arguments; left out, the image's own command runs.
-- `constraints_json` (String) Hardware needs as a JSON object (`jsonencode({ minRamGb = 32, hosting = "datacenter" })`): any of `minGpuCount`, `minRamGb`, `minDiskGb`, `minDownMbps`, `minUpMbps`, `minCpuCores`, `minCudaMajor`, `region`, `hosting`, `reliability`, `directPorts`, `cpuFamily`, `minDiskBandwidthMBps`, `minPcieBandwidthGBps`, `staticIp`, the GPU generation and model lists and `readyProbe`. Plans that miss them are refused for this template.
+- `constraints_json` (String) Hardware needs as a JSON object (`jsonencode({ minRamGb = 32, hosting = "enhanced" })`): any of `minGpuCount`, `minRamGb`, `minDiskGb`, `minDownMbps`, `minUpMbps`, `minCpuCores`, `minCudaMajor`, `region`, `hosting`, `reliability`, `directPorts`, `cpuFamily`, `minDiskBandwidthMBps`, `minPcieBandwidthGBps`, `staticIp`, the GPU generation and model lists and `readyProbe`. Plans that miss them are refused for this template.
 - `default_disk_gb` (Number) Disk size suggested for a new server, 10 to 2000 GB. Default 50.
 - `description` (String) Longer description, up to 8000 characters.
 - `env` (Map of String) Variables every server of this template starts with (names and values are stored in the template and visible to your team). Use `secret_env` for passwords and tokens.

@@ -215,6 +215,12 @@ type ModelCache struct {
 	SizeGb  *int64 `json:"sizeGb,omitempty"`
 }
 
+// WarmupCheck is an endpoint's check before traffic for new workers.
+type WarmupCheck struct {
+	MinPerfRatio       *float64 `json:"minPerfRatio"`
+	MaxFirstResponseMs *int64   `json:"maxFirstResponseMs"`
+}
+
 // Endpoint is a serverless endpoint.
 type Endpoint struct {
 	ID                   string       `json:"id"`
@@ -223,6 +229,7 @@ type Endpoint struct {
 	TemplateID           string       `json:"templateId"`
 	DiskGb               int64        `json:"diskGb"`
 	ModelCache           *ModelCache  `json:"modelCache"`
+	WarmupCheck          *WarmupCheck `json:"warmupCheck"`
 	EnvKeys              []string     `json:"envKeys"`
 	Constraints          *Constraints `json:"constraints"`
 	Status               string       `json:"status"`
