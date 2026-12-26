@@ -7,7 +7,7 @@
 ![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)
 [![Docs](https://img.shields.io/badge/docs-apidly.com-informational)](https://apidly.com/docs)
 
-> **Status:** pre-1.0. Install from https://apidly.com/downloads; the API may still change between minor versions, and every change is listed in the [changelog](./CHANGELOG.md).
+> **Status:** pre-1.0. Install from the [GitHub releases](https://github.com/apidly-ltd/terraform-provider-apidly/releases); the API may still change between minor versions, and every change is listed in the [changelog](./CHANGELOG.md).
 
 Part of [Apidly](https://apidly.com), the AI developer platform from APIDLY LTD: GPU servers and serverless inference, billed per second with no subscription.
 
